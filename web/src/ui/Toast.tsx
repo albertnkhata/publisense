@@ -37,7 +37,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const dismiss = useCallback(() => setQueue((q) => q.slice(1)), []);
   const toast = useCallback((t: ToastInput | string) => {
     const entry = typeof t === 'string' ? { message: t } : t;
-    setQueue((q) => [...q, { ...entry, id: nextId.current++ }]);
+    setQueue((q) => {
+      const next = { ...entry, id: nextId.current++ };
+      return q[0]?.sticky ? [next, ...q.slice(1)] : [...q, next];
+    });
   }, []);
 
   useEffect(() => {
@@ -75,6 +78,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                       }}
                     >
                       {current.undoLabel ?? 'Undo'}
+                    </button>
+                  ) : null}
+                  {current.sticky ? (
+                    <button
+                      type="button"
+                      aria-label="Dismiss"
+                      className="-my-1 -mr-1 rounded-sm border-0 bg-transparent px-1 py-1 text-sm font-semibold text-card opacity-75 hover:opacity-100"
+                      onClick={dismiss}
+                    >
+                      ×
                     </button>
                   ) : null}
                 </div>

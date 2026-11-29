@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { registerServiceWorker } from '../lib/pwa';
 import { PwaWatcher, PWA_COPY } from '../shell/PwaWatcher';
 import { ToastProvider, useToast } from '../ui';
 
@@ -73,6 +74,118 @@ describe('sticky toast', () => {
     expect(screen.queryByText(PWA_COPY.update)).toBeNull();
     vi.useRealTimers();
   });
+
+  it('can be dismissed manually and is replaced when another toast arrives', () => {
+    function Fire() {
+      const { toast } = useToast();
+      return (
+        <>
+          <button onClick={() => toast({ message: PWA_COPY.update, onUndo: () => {}, undoLabel: PWA_COPY.refresh, sticky: true })}>sticky</button>
+          <button onClick={() => toast('Link copied')}>normal</button>
+        </>
+      );
+    }
+    render(
+      <ToastProvider>
+        <Fire />
+      </ToastProvider>,
+    );
+    fireEvent.click(screen.getByText('sticky'));
+    expect(screen.getByText(PWA_COPY.update)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByText(PWA_COPY.update)).toBeNull();
+
+    fireEvent.click(screen.getByText('sticky'));
+    expect(screen.getByText(PWA_COPY.update)).toBeTruthy();
+    fireEvent.click(screen.getByText('normal'));
+    expect(screen.queryByText(PWA_COPY.update)).toBeNull();
+    expect(screen.getByText('Link copied')).toBeTruthy();
+  });
+});
+
+describe('registerServiceWorker version check', () => {
+  function setupSwMock(workerVersion: string) {
+    const messages: unknown[] = [];
+    const waiting = {
+      state: 'installed',
+      postMessage: vi.fn((data: unknown, transfer?: MessagePort[]) => {
+        messages.push(data);
+        if (data === 'GET_VERSION' && transfer?.[0]) {
+          transfer[0].postMessage(workerVersion);
+        }
+      }),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    } as unknown as ServiceWorker;
+
+    const reg = {
+      waiting,
+      installing: null,
+      update: vi.fn(() => Promise.resolve()),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    };
+    const swContainer = {
+      controller: {} as ServiceWorker,
+      register: vi.fn(() => Promise.resolve(reg)),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    };
+    const origSw = Object.getOwnPropertyDescriptor(window.navigator, 'serviceWorker');
+    Object.defineProperty(window.navigator, 'serviceWorker', { configurable: true, value: swContainer });
+    return {
+      waiting,
+      messages,
+      reg,
+      restore: () => {
+        if (origSw) Object.defineProperty(window.navigator, 'serviceWorker', origSw);
+        else delete (window.navigator as unknown as Record<string, unknown>).serviceWorker;
+      },
+    };
+  }
+
+  function setAppVersion(version: string | null) {
+    document.querySelector('meta[name="app-version"]')?.remove();
+    if (version) {
+      const m = document.createElement('meta');
+      m.setAttribute('name', 'app-version');
+      m.setAttribute('content', version);
+      document.head.appendChild(m);
+    }
+  }
+
+  it('silently activates a waiting worker that already matches the running app-version without prompting', async () => {
+    setAppVersion('v1-abcd1234');
+    const mock = setupSwMock('v1-abcd1234');
+    const onUpdate = vi.fn();
+    const stop = registerServiceWorker(onUpdate);
+    try {
+      await vi.waitFor(() => expect(mock.messages).toContain('SKIP_WAITING'));
+      expect(onUpdate).not.toHaveBeenCalled();
+    } finally {
+      stop();
+      mock.restore();
+      setAppVersion(null);
+    }
+  });
+
+  it('prompts once when the waiting worker is a newer version than the running page', async () => {
+    setAppVersion('v1-old11111');
+    const mock = setupSwMock('v1-new22222');
+    const onUpdate = vi.fn();
+    const stop = registerServiceWorker(onUpdate);
+    try {
+      await vi.waitFor(() => expect(onUpdate).toHaveBeenCalledTimes(1));
+      expect(mock.messages).toEqual(['GET_VERSION']);
+      const apply = onUpdate.mock.calls[0]![0] as () => void;
+      apply();
+      expect(mock.messages).toContain('SKIP_WAITING');
+    } finally {
+      stop();
+      mock.restore();
+      setAppVersion(null);
+    }
+  });
 });
 
 describe('manifest and worker', () => {
@@ -90,5 +203,10 @@ describe('manifest and worker', () => {
     const re = new Function(`return ${m![1]}`)() as RegExp;
     for (const p of ['/api/share', '/badge/cursor.svg', '/b/cursor/feed.xml', '/b/cursor/changelog.xml', '/sitemap.xml', '/auth/reset']) expect(re.test(p)).toBe(true);
     for (const p of ['/', '/b/cursor', '/apiary', '/badges']) expect(re.test(p)).toBe(false);
+  });
+  it('worker replies to GET_VERSION with its VERSION constant', () => {
+    const src = pub('sw.js');
+    expect(src).toContain("event.data === 'GET_VERSION'");
+    expect(src).toContain('event.ports[0].postMessage(VERSION)');
   });
 });

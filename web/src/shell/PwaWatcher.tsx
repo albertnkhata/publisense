@@ -24,7 +24,7 @@ export function PwaWatcher({ register = import.meta.env.PROD }: { register?: boo
 
   useEffect(() => {
     if (!register) return;
-    registerServiceWorker((apply) => toast({ message: PWA_COPY.update, onUndo: apply, undoLabel: PWA_COPY.refresh, sticky: true }));
+    return registerServiceWorker((apply) => toast({ message: PWA_COPY.update, onUndo: apply, undoLabel: PWA_COPY.refresh, sticky: true }));
   }, [register, toast]);
 
   useEffect(() => {

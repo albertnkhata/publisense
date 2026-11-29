@@ -9,23 +9,24 @@ import tailwindcss from '@tailwindcss/vite';
 // 1. Vercel serves dist/404.html, with a real 404 status, for any URL that no
 //    file or rewrite in vercel.json matches. It is the app itself, which then
 //    renders its NotFound page.
-// 2. Stamp dist/sw.js with a build hash so every deploy produces a byte-different
-//    worker and triggers the "New version available · Refresh" prompt.
+// 2. Stamp dist/sw.js and dist/index.html with a content-only build hash so
+//    only real frontend changes produce a byte-different worker, and fresh
+//    network-first page loads can tell they already match a waiting worker.
 const postBuildAssets = (): Plugin => ({
   name: 'publisense-post-build',
   apply: 'build',
   closeBundle() {
     const out = fileURLToPath(new URL('./dist/', import.meta.url));
-    copyFileSync(`${out}index.html`, `${out}404.html`);
-    const html = readFileSync(`${out}index.html`, 'utf8');
-    const stamp = createHash('sha256')
-      .update(html)
-      .update(process.env.VERCEL_GIT_COMMIT_SHA ?? '')
-      .digest('hex')
-      .slice(0, 8);
+    const htmlPath = `${out}index.html`;
     const swPath = `${out}sw.js`;
-    const sw = readFileSync(swPath, 'utf8').replace("const VERSION = 'v1';", `const VERSION = 'v1-${stamp}';`);
-    writeFileSync(swPath, sw);
+    const html = readFileSync(htmlPath, 'utf8');
+    const swSrc = readFileSync(swPath, 'utf8');
+    const stamp = createHash('sha256').update(html).update(swSrc).digest('hex').slice(0, 8);
+    const version = `v1-${stamp}`;
+    const stampedHtml = html.replace('</head>', `    <meta name="app-version" content="${version}" />\n  </head>`);
+    writeFileSync(htmlPath, stampedHtml);
+    copyFileSync(htmlPath, `${out}404.html`);
+    writeFileSync(swPath, swSrc.replace("const VERSION = 'v1';", `const VERSION = '${version}';`));
   },
 });
 
