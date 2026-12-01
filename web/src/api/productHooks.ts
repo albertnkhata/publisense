@@ -6,6 +6,7 @@ import {
   addHubDomain,
   checkProductLink,
   createBoard,
+  adminRemoveBoard,
   decideBoard,
   fetchCompanies,
   fetchLinkPreview,
@@ -93,6 +94,20 @@ export function useDecideBoard() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (d: BoardDecision) => decideBoard(d),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['admin-products'] });
+      void qc.invalidateQueries({ queryKey: boardKeys.boards });
+      void qc.invalidateQueries({ queryKey: ['board'] });
+      void qc.invalidateQueries({ queryKey: boardKeys.hubs });
+      void qc.invalidateQueries({ queryKey: productKeys.adminCompanies });
+    },
+  });
+}
+
+export function useRemoveBoard() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string; reason: string }) => adminRemoveBoard(v.id, v.reason),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['admin-products'] });
       void qc.invalidateQueries({ queryKey: boardKeys.boards });

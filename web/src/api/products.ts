@@ -96,6 +96,7 @@ const MESSAGES: Record<string, string> = {
   not_allowed: 'You don’t have permission to do that.',
   not_found: 'We couldn’t find that product.',
   decided: 'Someone already reviewed this one.',
+  not_live: 'This product isn’t live anymore.',
   reason_length: 'Keep the reason under 500 characters.',
   reason_required: 'Add a reason. It’s shown to the person who added it.',
   company_length: `Keep the company name to ${COMPANY_NAME_MAX} characters.`,
@@ -315,6 +316,11 @@ export async function decideBoard(d: BoardDecision): Promise<void> {
       ? { p_hub_mode: d.hub.mode, p_hub_id: d.hub.mode === 'set' ? (d.hub.id ?? null) : null, p_hub_name: d.hub.name?.trim() || null }
       : {}),
   });
+}
+
+/** Platform admin: unpublish/remove an already-live board with a reason (0076). */
+export async function adminRemoveBoard(id: string, reason: string): Promise<void> {
+  await rpc('admin_remove_board', { p_board: id, p_reason: reason.trim() });
 }
 
 // ------------------------------------------------------------------ admin: companies (0026)
