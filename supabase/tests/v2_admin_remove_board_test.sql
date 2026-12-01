@@ -50,7 +50,7 @@ begin
   end if;
   if not exists (
     select 1 from public.board_decision
-     where board_id = v_board and decision = 'rejected' and note = 'Product deprecated' and decided_by = v_admin
+     where board_id = v_board and decision = 'removed' and note = 'Product deprecated' and submitter = v_user and decided_by = v_admin
   ) then
     raise exception 'FAIL board_decision audit row missing';
   end if;

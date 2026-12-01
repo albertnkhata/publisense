@@ -241,7 +241,7 @@ export async function storeBoardLogo(boardId: string): Promise<string | null> {
 
 /** A decision on a product someone added (0046): approved or rejected, by whom, when, and why. */
 export interface ProductDecision {
-  decision: 'approved' | 'rejected';
+  decision: 'approved' | 'rejected' | 'removed';
   /** The reason (required on a rejection) or the optional note on an approval. */
   note: string | null;
   decided_at: string;

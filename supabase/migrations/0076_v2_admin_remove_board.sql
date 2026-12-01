@@ -12,6 +12,12 @@
 --
 -- Rollback: supabase/rollback/0076_down.sql.
 
+-- A removal is not a review rejection: give it its own decision value so the audit
+-- trail (and anything reading board_decision, e.g. the submitter's RLS view) can tell them apart.
+alter table public.board_decision drop constraint if exists board_decision_decision_check;
+alter table public.board_decision
+  add constraint board_decision_decision_check check (decision in ('approved', 'rejected', 'removed'));
+
 create or replace function public.admin_remove_board(p_board uuid, p_reason text)
 returns jsonb
 language plpgsql
@@ -43,7 +49,7 @@ begin
   perform public.v2_hub_retire_if_orphan(b.hub_id, v_uid);
 
   insert into public.board_decision (board_id, decision, note, decided_by, submitter)
-  values (b.id, 'rejected', v_why, v_uid, b.created_by);
+  values (b.id, 'removed', v_why, v_uid, b.created_by);
 
   return jsonb_build_object('ok', true, 'status', b.status, 'slug', b.slug);
 end

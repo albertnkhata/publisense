@@ -238,7 +238,7 @@ function ProductCard({ b }: { b: QueuedBoard }) {
       <p className="mt-0 mb-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-ink-muted uppercase">
         {b.site?.startsWith('github.com/') ? 'GitHub repo' : 'Website'}
         <span className="inline-flex h-5 items-center rounded-pill border border-line bg-subtle px-2 font-medium normal-case">{categoryLabel(b.category)}</span>
-        {!pending ? <span className="inline-flex h-5 items-center rounded-pill border border-line bg-subtle px-2 font-medium normal-case">{b.status === 'live' ? 'Approved' : 'Rejected'}</span> : null}
+        {!pending ? <span className="inline-flex h-5 items-center rounded-pill border border-line bg-subtle px-2 font-medium normal-case">{b.status === 'live' ? 'Approved' : b.decision?.decision === 'removed' ? 'Removed' : 'Rejected'}</span> : null}
       </p>
       <div className="flex items-center gap-3">
         <BoardAvatar name={b.name} color={b.color} logoSrc={logoSrc(b)} size="lg" decorative />
@@ -303,13 +303,14 @@ function ProductCard({ b }: { b: QueuedBoard }) {
  */
 function DecisionLine({ b }: { b: QueuedBoard }) {
   const d = b.decision;
-  const approved = (d?.decision ?? (b.status === 'live' ? 'approved' : 'rejected')) === 'approved';
+  const kind = d?.decision ?? (b.status === 'live' ? 'approved' : 'rejected');
+  const approved = kind === 'approved';
   const at = d?.decided_at ?? b.reviewed_at;
   const note = d ? d.note : approved ? null : b.review_note;
   return (
     <div className="mt-3 flex flex-col gap-2" data-decision>
       <p className="m-0 text-sm text-ink-muted">
-        <span className="font-semibold text-ink-secondary">{approved ? 'Approved' : 'Rejected'}</span>
+        <span className="font-semibold text-ink-secondary">{approved ? 'Approved' : kind === 'removed' ? 'Removed' : 'Rejected'}</span>
         {d?.decider ? (
           <>
             {' '}
