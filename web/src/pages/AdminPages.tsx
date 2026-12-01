@@ -10,6 +10,7 @@ import {
   PRODUCT_TAGLINE_MAX,
   useAdminCompanies,
   useDecideBoard,
+  useRemoveBoard,
   useHubDomain,
   useProductQueue,
   useRenameHub,
@@ -230,14 +231,14 @@ function ProductQueue() {
 }
 
 function ProductCard({ b }: { b: QueuedBoard }) {
-  const [deciding, setDeciding] = useState<'approve' | 'reject' | null>(null);
+  const [deciding, setDeciding] = useState<'approve' | 'reject' | 'remove' | null>(null);
   const pending = b.status === 'pending';
   return (
     <Card>
       <p className="mt-0 mb-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-ink-muted uppercase">
         {b.site?.startsWith('github.com/') ? 'GitHub repo' : 'Website'}
         <span className="inline-flex h-5 items-center rounded-pill border border-line bg-subtle px-2 font-medium normal-case">{categoryLabel(b.category)}</span>
-        {!pending ? <span className="inline-flex h-5 items-center rounded-pill border border-line bg-subtle px-2 font-medium normal-case">{b.status === 'live' ? 'Approved' : 'Rejected'}</span> : null}
+        {!pending ? <span className="inline-flex h-5 items-center rounded-pill border border-line bg-subtle px-2 font-medium normal-case">{b.status === 'live' ? 'Approved' : b.decision?.decision === 'removed' ? 'Removed' : 'Rejected'}</span> : null}
       </p>
       <div className="flex items-center gap-3">
         <BoardAvatar name={b.name} color={b.color} logoSrc={logoSrc(b)} size="lg" decorative />
@@ -281,9 +282,16 @@ function ProductCard({ b }: { b: QueuedBoard }) {
             Reject
           </Button>
         </div>
+      ) : b.status === 'live' ? (
+        <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
+          <Button size="sm" variant="secondary" onClick={() => setDeciding('remove')}>
+            Remove
+          </Button>
+        </div>
       ) : null}
       {deciding === 'approve' ? <ApproveDialog b={b} onClose={() => setDeciding(null)} /> : null}
       {deciding === 'reject' ? <RejectDialog b={b} onClose={() => setDeciding(null)} /> : null}
+      {deciding === 'remove' ? <RemoveBoardDialog b={b} onClose={() => setDeciding(null)} /> : null}
     </Card>
   );
 }
@@ -295,13 +303,14 @@ function ProductCard({ b }: { b: QueuedBoard }) {
  */
 function DecisionLine({ b }: { b: QueuedBoard }) {
   const d = b.decision;
-  const approved = (d?.decision ?? (b.status === 'live' ? 'approved' : 'rejected')) === 'approved';
+  const kind = d?.decision ?? (b.status === 'live' ? 'approved' : 'rejected');
+  const approved = kind === 'approved';
   const at = d?.decided_at ?? b.reviewed_at;
   const note = d ? d.note : approved ? null : b.review_note;
   return (
     <div className="mt-3 flex flex-col gap-2" data-decision>
       <p className="m-0 text-sm text-ink-muted">
-        <span className="font-semibold text-ink-secondary">{approved ? 'Approved' : 'Rejected'}</span>
+        <span className="font-semibold text-ink-secondary">{approved ? 'Approved' : kind === 'removed' ? 'Removed' : 'Rejected'}</span>
         {d?.decider ? (
           <>
             {' '}
@@ -689,6 +698,71 @@ function RejectDialog({ b, onClose }: { b: QueuedBoard; onClose: () => void }) {
             if (e.target.value.trim()) setMissing(false);
           }}
           placeholder="Already on Publisense as …, or not a product people can give feedback on"
+        />
+      </Field>
+      {error ? (
+        <p role="alert" className="mt-3 mb-0 text-sm text-danger">
+          {error}
+        </p>
+      ) : null}
+    </Dialog>
+  );
+}
+
+function RemoveBoardDialog({ b, onClose }: { b: QueuedBoard; onClose: () => void }) {
+  const { toast } = useToast();
+  const remove = useRemoveBoard();
+  const [reason, setReason] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [missing, setMissing] = useState(false);
+  const reasonRef = useRef<HTMLTextAreaElement>(null);
+  const run = () => {
+    setError(null);
+    if (!reason.trim()) {
+      setMissing(true);
+      reasonRef.current?.focus();
+      return;
+    }
+    remove.mutate(
+      { id: b.id, reason },
+      {
+        onSuccess: () => {
+          toast(`${b.name} removed`);
+          onClose();
+        },
+        onError: (err) => setError(err instanceof Error ? err.message : 'Something went wrong. Try again.'),
+      },
+    );
+  };
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={`Remove ${b.name}?`}
+      description="This unpublishes the board and hides its posts from public listings. The decision and reason are recorded in the admin log."
+      dismissable={!remove.isPending}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose} disabled={remove.isPending}>
+            Cancel
+          </Button>
+          <Button variant="danger" onClick={run} loading={remove.isPending}>
+            Remove board
+          </Button>
+        </>
+      }
+    >
+      <Field label="Reason" hint="Recorded in the Decided tab audit log." error={missing ? 'Add a reason for removing this board.' : null}>
+        <Textarea
+          ref={reasonRef}
+          rows={3}
+          value={reason}
+          maxLength={500}
+          onChange={(e) => {
+            setReason(e.target.value);
+            if (e.target.value.trim()) setMissing(false);
+          }}
+          placeholder="Deprecated product, duplicate board, or no longer maintained"
         />
       </Field>
       {error ? (

@@ -26,6 +26,7 @@ const productsApi = vi.hoisted(() => ({
   storeBoardLogo: vi.fn(),
   fetchProductQueue: vi.fn(),
   decideBoard: vi.fn(),
+  adminRemoveBoard: vi.fn(),
   searchCompanies: vi.fn(),
   fetchCompanies: vi.fn(),
   addHubDomain: vi.fn(),
@@ -593,6 +594,24 @@ describe('admin: new products', () => {
     expect(within(dialog).queryByText('Optional')).toBeNull();
   });
 
+  it('removes a live board only with a reason', async () => {
+    productsApi.fetchProductQueue.mockImplementation(async (status: string) =>
+      status === 'pending' ? [] : [{ ...QUEUED, status: 'live', reviewed_at: iso(3), decision: { decision: 'approved', note: null, decided_at: iso(3), decider: ME } }],
+    );
+    productsApi.adminRemoveBoard.mockResolvedValue(undefined);
+    renderApp('/admin/products');
+    fireEvent.click(await screen.findByRole('tab', { name: /Decided/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Remove Acme Notes?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Remove board' }));
+    expect(await within(dialog).findByText('Add a reason for removing this board.')).toBeTruthy();
+    expect(productsApi.adminRemoveBoard).not.toHaveBeenCalled();
+    fireEvent.change(within(dialog).getByLabelText(/^Reason/), { target: { value: ' Deprecated ' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Remove board' }));
+    await waitFor(() => expect(productsApi.adminRemoveBoard).toHaveBeenCalledWith(ACME_ID, ' Deprecated '));
+    expect(await screen.findByText('Acme Notes removed')).toBeTruthy();
+  });
+
   it('approves with an optional note to the submitter', async () => {
     productsApi.fetchProductQueue.mockResolvedValue([QUEUED]);
     renderApp('/admin/products');
@@ -610,6 +629,7 @@ describe('admin: new products', () => {
         : [
             { ...QUEUED, status: 'rejected', reviewed_at: iso(2), review_note: 'Duplicate', decision: { decision: 'rejected', note: 'Duplicate of Acme', decided_at: iso(2), decider: ME } },
             { ...QUEUED, id: 'b-live', slug: 'muse', name: 'Muse', status: 'live', reviewed_at: iso(3), decision: { decision: 'approved', note: 'Welcome aboard', decided_at: iso(3), decider: ME } },
+            { ...QUEUED, id: 'b-gone', slug: 'gone', name: 'Gone', status: 'rejected', reviewed_at: iso(1), decision: { decision: 'removed', note: 'Deprecated', decided_at: iso(1), decider: ME } },
             { ...QUEUED, id: 'b-old', slug: 'old', name: 'Old One', status: 'live', reviewed_at: iso(30), decision: null },
           ],
     );
@@ -619,7 +639,8 @@ describe('admin: new products', () => {
     const items = within(list).getAllByRole('listitem');
     expect(items[0]!.querySelector('[data-decision]')?.textContent).toMatch(/^Rejected by @alice · .+Reason: Duplicate of Acme$/);
     expect(items[1]!.querySelector('[data-decision]')?.textContent).toMatch(/^Approved by @alice · .+Note: Welcome aboard$/);
-    expect(items[2]!.querySelector('[data-decision]')?.textContent).toMatch(/^Approved · /);
+    expect(items[2]!.querySelector('[data-decision]')?.textContent).toMatch(/^Removed by @alice · .+Reason: Deprecated$/);
+    expect(items[3]!.querySelector('[data-decision]')?.textContent).toMatch(/^Approved · /);
   });
 
   it('rejects with a reason', async () => {
