@@ -20,6 +20,6 @@ if (typeof window !== 'undefined' && !window.matchMedia) {
 
 afterEach(() => {
   cleanup();
-  window.localStorage.clear();
-  document.documentElement.removeAttribute('data-theme');
+  if (typeof window !== 'undefined') window.localStorage.clear();
+  if (typeof document !== 'undefined') document.documentElement.removeAttribute('data-theme');
 });

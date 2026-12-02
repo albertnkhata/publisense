@@ -25,6 +25,7 @@ const postBuildAssets = (): Plugin => ({
     const version = `v1-${stamp}`;
     const stampedHtml = html.replace('</head>', `    <meta name="app-version" content="${version}" />\n  </head>`);
     writeFileSync(htmlPath, stampedHtml);
+    copyFileSync(htmlPath, `${out}app.html`);
     copyFileSync(htmlPath, `${out}404.html`);
     writeFileSync(swPath, swSrc.replace("const VERSION = 'v1';", `const VERSION = '${version}';`));
   },

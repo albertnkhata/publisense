@@ -110,8 +110,9 @@ export const routes = [
     : []),
 ];
 
-const router = createBrowserRouter(routes);
+let browserRouter: ReturnType<typeof createBrowserRouter> | null = null;
 
 export function App() {
-  return <RouterProvider router={router} />;
+  browserRouter ??= createBrowserRouter(routes);
+  return <RouterProvider router={browserRouter} />;
 }

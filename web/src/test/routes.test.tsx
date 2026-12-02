@@ -267,12 +267,13 @@ describe('shellLayoutFor', () => {
 });
 
 describe('vercel.json SPA rewrites and security headers', () => {
-  it('rewrites public site and app entry paths to /index.html without exposing /dev/kit', async () => {
+  it('rewrites /about to /about.html and app entry paths to /app.html without exposing /dev/kit', async () => {
     const { default: vercel } = await import('../../vercel.json');
-    const spaSources = new Set(vercel.rewrites.filter((r) => r.destination === '/index.html').map((r) => r.source));
-    for (const path of ['/feed', '/categories', '/c/:category', '/search', '/notifications', '/messages', '/settings', '/about', '/privacy', '/terms', '/unsubscribe', '/auth/reset']) {
+    const spaSources = new Set(vercel.rewrites.filter((r) => r.destination === '/app.html').map((r) => r.source));
+    for (const path of ['/feed', '/categories', '/c/:category', '/search', '/notifications', '/messages', '/settings', '/privacy', '/terms', '/unsubscribe', '/auth/reset']) {
       expect(spaSources.has(path)).toBe(true);
     }
+    expect(vercel.rewrites.find((r) => r.source === '/about')?.destination).toBe('/about.html');
     expect(spaSources.has('/explore')).toBe(false);
     expect(spaSources.has('/dev/kit')).toBe(false);
 
