@@ -108,10 +108,10 @@ export function LandingPage() {
       >
         <div className="mx-auto flex w-full flex-col items-center text-center">
           <h1 id="page-title" className="m-0 max-w-hero font-display text-hero font-medium text-balance text-ink">
-            What’s broken, wanted, and <em className="italic text-brand">shipping</em> in the software you use.
+            Find any product. Shape what <em className="italic text-brand">ships</em> next.
           </h1>
           <p className="mt-4 mb-0 max-w-hero-lede text-hero-lede text-balance text-ink-secondary max-sm:text-md">
-            Open feedback boards for the tools you rely on. Search a product, upvote what matters, and hear back from the people who build it.
+            Public feedback boards for the products you use. Report issues, upvote requests, and follow updates in one place.
           </p>
           <div id="hero-search-anchor" className="mt-7 w-full max-w-hero-search max-sm:mt-6">
             <SearchWell

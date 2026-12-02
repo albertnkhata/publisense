@@ -5,9 +5,9 @@ import { renderRoute } from '../prerender';
 describe('build-time prerendering', () => {
   it('renders crawlable HTML for / in Node', async () => {
     const html = await renderRoute('/');
-    expect(html).toContain('What’s broken, wanted, and');
-    expect(html).toContain('shipping');
-    expect(html).toContain('Open feedback boards for the tools you rely on.');
+    expect(html).toContain('Find any product. Shape what');
+    expect(html).toContain('ships');
+    expect(html).toContain('Public feedback boards for the products you use.');
     expect(html).toContain('Building one of these products?');
     expect(html).toContain('href="/about"');
   });
