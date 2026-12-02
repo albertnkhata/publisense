@@ -9,7 +9,7 @@ import {
   RecentlyAddedSection,
   YourProductsSection,
 } from '../discovery/DiscoverySections';
-import { usePageTitle } from '../lib/usePageTitle';
+import { HOME_TITLE, usePageTitle } from '../lib/usePageTitle';
 import { useViewer } from '../lib/viewer';
 import { LoadError } from '../posts/PostList';
 import { AddProductLink } from '../products/AddProductDialog';
@@ -42,7 +42,7 @@ export function HomePage() {
 }
 
 function SignedInHome({ viewerId, ready = true }: { viewerId: string | null; ready?: boolean }) {
-  usePageTitle(null);
+  usePageTitle(HOME_TITLE, { full: true });
   const boards = useBoards();
   const hubs = useHubs();
   const follows = useFollowedScopes(viewerId);

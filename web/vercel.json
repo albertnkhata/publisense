@@ -68,91 +68,91 @@
     },
     {
       "source": "/feed",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/categories",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/search",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/notifications",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/messages",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/messages/to/:handle",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/messages/:id",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/settings",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/about",
-      "destination": "/index.html"
+      "destination": "/about.html"
     },
     {
       "source": "/privacy",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/terms",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/unsubscribe",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/auth/reset",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/b/:board",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/c/:category",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/b/:board/manage",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/h/:hub",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/h/:hub/manage",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/post/:id",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/u/:handle",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/admin",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/admin/:page",
-      "destination": "/index.html"
+      "destination": "/app.html"
     }
   ],
   "headers": [

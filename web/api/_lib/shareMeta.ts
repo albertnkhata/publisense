@@ -7,7 +7,7 @@
  */
 
 export const SITE = 'https://publisense.app';
-export const DEFAULT_TITLE = 'Publisense';
+export const DEFAULT_TITLE = 'Publisense: public feedback boards for the software you use';
 export const DEFAULT_DESCRIPTION =
   'Public feedback boards for the software you use. Report bugs, request features, upvote what matters and hear back from the teams who build it.';
 
@@ -136,23 +136,34 @@ export function escapeAttr(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-/** Rewrite the head of index.html for one page. Unknown markup is left alone. */
+export const PRERENDER_START = '<!--prerender-start-->';
+export const PRERENDER_END = '<!--prerender-end-->';
+const PRERENDER_BLOCK = new RegExp(`${PRERENDER_START}[\\s\\S]*?${PRERENDER_END}`);
+
+/** Rewrite the head (and #root body fallback) of index.html for one page. Unknown markup is left alone. */
 export function applyMeta(html: string, meta: ShareMeta): string {
   const title = escapeAttr(meta.title);
   const desc = escapeAttr(meta.description);
   const url = escapeAttr(`${SITE}${meta.canonicalPath ?? meta.path}`);
   const img = meta.image ? escapeAttr(`${SITE}${meta.image.path}`) : '';
   const alt = meta.image ? escapeAttr(meta.image.alt) : '';
-  return html
-    .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
-    .replace(/(<meta name="description" content=")[^"]*(")/, `$1${desc}$2`)
-    .replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${title}$2`)
-    .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${desc}$2`)
-    .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${url}$2`)
-    .replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${title}$2`)
-    .replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${desc}$2`)
-    .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`)
+  const fallback = `<main><h1>${title}</h1><p>${desc}</p></main>`;
+  let out = html
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${title}</title>`)
+    .replace(/(<meta name="description" content=")[^"]*(")/, (_, a: string, b: string) => `${a}${desc}${b}`)
+    .replace(/(<meta property="og:title" content=")[^"]*(")/, (_, a: string, b: string) => `${a}${title}${b}`)
+    .replace(/(<meta property="og:description" content=")[^"]*(")/, (_, a: string, b: string) => `${a}${desc}${b}`)
+    .replace(/(<meta property="og:url" content=")[^"]*(")/, (_, a: string, b: string) => `${a}${url}${b}`)
+    .replace(/(<meta name="twitter:title" content=")[^"]*(")/, (_, a: string, b: string) => `${a}${title}${b}`)
+    .replace(/(<meta name="twitter:description" content=")[^"]*(")/, (_, a: string, b: string) => `${a}${desc}${b}`)
+    .replace(/(<link rel="canonical" href=")[^"]*(")/, (_, a: string, b: string) => `${a}${url}${b}`)
     .replace(/(<meta property="og:image" content=")[^"]*(")/, (m, a: string, b: string) => (img ? `${a}${img}${b}` : m))
     .replace(/(<meta name="twitter:image" content=")[^"]*(")/, (m, a: string, b: string) => (img ? `${a}${img}${b}` : m))
     .replace(/(<meta property="og:image:alt" content=")[^"]*(")/, (m, a: string, b: string) => (alt ? `${a}${alt}${b}` : m));
+  if (PRERENDER_BLOCK.test(out)) {
+    out = out.replace(PRERENDER_BLOCK, () => fallback);
+  } else {
+    out = out.replace('<div id="root"></div>', () => `<div id="root">${fallback}</div>`);
+  }
+  return out;
 }

@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router';
 import { isLive, isProductFamily, useBoards, useHubs, useTrending } from '../api';
 import { useClaim } from '../claim/ClaimDialog';
 import { CategoriesSection, DiscoveryBoardsSection, HubsSection, PopularPostsSection, RecentlyAddedSection } from '../discovery/DiscoverySections';
-import { usePageTitle } from '../lib/usePageTitle';
+import { HOME_TITLE, usePageTitle } from '../lib/usePageTitle';
 import { LoadError } from '../posts/PostList';
 import { BrandSymbol } from '../shell/BrandMark';
 import { SearchWell } from '../shell/SearchWell';
@@ -89,7 +89,7 @@ export function LandingFooter() {
  * Signed-out `/` discovery landing page.
  */
 export function LandingPage() {
-  usePageTitle(null);
+  usePageTitle(HOME_TITLE, { full: true });
   const { openClaim } = useClaim();
   const { openComposer } = useComposer();
   const boards = useBoards();

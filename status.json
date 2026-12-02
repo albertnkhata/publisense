@@ -120,8 +120,8 @@
       }
     ],
     "webTests": {
-      "files": 58,
-      "cases": 765
+      "files": 59,
+      "cases": 770
     },
     "gates": [
       {

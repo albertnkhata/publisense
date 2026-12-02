@@ -1,13 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { applyMeta, boardMeta, hubMeta, isCrawler, postMeta, shareTarget, userMeta } from '../../api/_lib/shareMeta';
+import { applyMeta, boardMeta, DEFAULT_TITLE, hubMeta, isCrawler, postMeta, PRERENDER_END, PRERENDER_START, shareTarget, userMeta } from '../../api/_lib/shareMeta';
 import { slowDown } from '../api/posts';
 
 const html = readFileSync(resolve(__dirname, '../../index.html'), 'utf8');
 
 describe('link previews', () => {
-  it('ships site-wide share tags with the 1200x630 image', () => {
+  it('ships site-wide share tags with the descriptive home title and 1200x630 image', () => {
+    expect(html).toContain(`<title>${DEFAULT_TITLE}</title>`);
+    expect(html).toContain(`<meta property="og:title" content="${DEFAULT_TITLE}" />`);
+    expect(html).toContain(`<meta name="twitter:title" content="${DEFAULT_TITLE}" />`);
     expect(html).toContain('<meta property="og:image" content="https://publisense.app/og.png" />');
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
   });
@@ -101,5 +104,19 @@ describe('merged post previews (0043)', () => {
     const m = postMeta({ id: 'p1', title: 'Dark mode', status: 'open', merged_into: null });
     expect(m.canonicalPath).toBeUndefined();
     expect(applyMeta(html, m)).toContain('<link rel="canonical" href="https://publisense.app/post/p1" />');
+  });
+});
+
+describe('prerendering & crawler body fallback', () => {
+  it('replaces a prerendered homepage block with entity-specific semantic HTML', () => {
+    const prerendered = html.replace('<div id="root"></div>', `<div id="root">${PRERENDER_START}<main><h1>Find any product.</h1><div>nested</div></main>${PRERENDER_END}</div>`);
+    const out = applyMeta(prerendered, boardMeta({ slug: 'cursor', name: 'Cursor', tagline: 'The AI code editor' }));
+    expect(out).not.toContain('Find any product.');
+    expect(out).toContain('<main><h1>Cursor feedback · Publisense</h1><p>The AI code editor.');
+  });
+
+  it('injects semantic HTML into an empty #root for crawlers', () => {
+    const out = applyMeta(html, postMeta({ id: 'p1', title: 'Export $100 invoices', body: 'Need CSV export', board: { name: 'Stripe' } }));
+    expect(out).toContain('<div id="root"><main><h1>Export $100 invoices · Stripe · Publisense</h1><p>Need CSV export</p></main></div>');
   });
 });
