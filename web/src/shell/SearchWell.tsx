@@ -134,11 +134,13 @@ export function SearchWell({
   className,
   triggerClassName,
   placeholder = TRIGGER_LABEL,
+  triggerAction,
   onSubmitted,
 }: {
   className?: string;
   triggerClassName?: string;
   placeholder?: string;
+  triggerAction?: ReactNode;
   onSubmitted?: () => void;
 }) {
   const navigate = useNavigate();
@@ -340,6 +342,7 @@ export function SearchWell({
         >
           <Icon name="search" size={15} />
           <span className="min-w-0 flex-1 truncate">{placeholder}</span>
+          {triggerAction}
         </button>
       </div>
 

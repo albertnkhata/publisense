@@ -13,7 +13,7 @@ import { TEST_VIEWER } from './renderApp';
 
 // FOUNDATION §9, with sample params. Each must render a page heading, not NotFound.
 const CASES: Array<[string, string]> = [
-  ['/', 'Find any product. Shape what ships next.'],
+  ['/', 'What’s broken, wanted, and shipping in the software you use.'],
   ['/feed', 'Feed'],
   ['/categories', 'Categories'],
   ['/c/dev', 'Dev platforms'],

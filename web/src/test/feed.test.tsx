@@ -203,7 +203,7 @@ describe('feed (/feed)', () => {
 describe('signed-out landing', () => {
   it('shows the discovery landing page when signed out without loading the feed', async () => {
     renderApp({ path: '/' });
-    expect(await screen.findByRole('heading', { level: 1, name: 'Find any product. Shape what ships next.' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'What’s broken, wanted, and shipping in the software you use.' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Search products, posts, hubs' })).toBeTruthy();
     expect(api.fetchFeed).not.toHaveBeenCalled();
   });
@@ -211,7 +211,7 @@ describe('signed-out landing', () => {
   it('is never shown to a signed-in viewer', async () => {
     renderApp({ signedIn: true, path: '/' });
     expect(await screen.findByRole('heading', { level: 1, name: 'Home' })).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: 'Find any product. Shape what ships next.' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'What’s broken, wanted, and shipping in the software you use.' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Building one of these products?' })).toBeNull();
   });
 
@@ -220,6 +220,12 @@ describe('signed-out landing', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Post it →' }));
     const dialog = await screen.findByRole('dialog', { name: 'Sign in to Publisense' });
     expect(within(dialog).getByText(/Sign in to post feedback/)).toBeTruthy();
+  });
+
+  it('Claim your board in the hero opens the claim dialog before sign-up', async () => {
+    renderApp({ path: '/' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Claim your board' }));
+    expect(await screen.findByRole('dialog', { name: 'Claim your product' })).toBeTruthy();
   });
 
   it('Claim your product opens the claim dialog before sign-up', async () => {
