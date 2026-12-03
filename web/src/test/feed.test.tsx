@@ -203,7 +203,7 @@ describe('feed (/feed)', () => {
 describe('signed-out landing', () => {
   it('shows the discovery landing page when signed out without loading the feed', async () => {
     renderApp({ path: '/' });
-    expect(await screen.findByRole('heading', { level: 1, name: 'Find any product you use, and help shape what ships next.' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Find any product. Shape what ships next.' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Search products, posts, hubs' })).toBeTruthy();
     expect(api.fetchFeed).not.toHaveBeenCalled();
   });
@@ -211,7 +211,7 @@ describe('signed-out landing', () => {
   it('is never shown to a signed-in viewer', async () => {
     renderApp({ signedIn: true, path: '/' });
     expect(await screen.findByRole('heading', { level: 1, name: 'Home' })).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: 'Find any product you use, and help shape what ships next.' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Find any product. Shape what ships next.' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Building one of these products?' })).toBeNull();
   });
 
