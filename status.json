@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16T06:00:11Z",
+  "generatedAt": "2026-12-03T06:00:44Z",
   "repo": {
     "openDecisions": [],
     "resolved": [
@@ -407,40 +407,40 @@
     ]
   },
   "live": {
-    "generatedAt": "2026-11-16T06:00:11Z",
+    "generatedAt": "2026-12-03T06:00:44Z",
     "site": {
       "status": 200,
-      "bundle": "/assets/index-CNj1wzua.js",
+      "bundle": "/assets/index-C6gTyL39.js",
       "wwwRedirect": "308 → https://publisense.app/",
-      "checkedAt": "2026-11-16T06:00:11Z"
+      "checkedAt": "2026-12-03T06:00:44Z"
     },
     "data": {
       "counts": {
-        "board": 31,
-        "hub": 20,
-        "post": 191,
+        "board": 55,
+        "hub": 44,
+        "post": 362,
         "reply": 0,
         "vote": 0,
         "follow": "restricted",
-        "profile": 5,
+        "profile": 6,
         "status_event": 0
       },
       "trueCounts": {
-        "board": 32,
-        "hub": 21,
-        "post": 191,
+        "board": 57,
+        "hub": 44,
+        "post": 372,
         "reply": 0,
         "vote": 0,
-        "follow": 10,
-        "profile": 5,
+        "follow": 29,
+        "profile": 6,
         "status_event": 0
       },
       "fixtures": {
-        "posts": 191,
-        "imports": 191,
+        "posts": 372,
+        "imports": 372,
         "fromMembers": 0
       },
-      "authUsers": 5
+      "authUsers": 6
     },
     "auth": {
       "providers": [
@@ -458,13 +458,59 @@
       }
     },
     "github": {
-      "issues": [],
-      "prs": []
+      "issues": [
+        {
+          "number": 330,
+          "title": "Post-launch: three-tier business model (Free Ledger / Team Pro / Hub Growth) & billing roadmap"
+        },
+        {
+          "number": 318,
+          "title": "Launch: define measurable metrics and track the daily gate"
+        },
+        {
+          "number": 317,
+          "title": "Launch: Show HN + X / Product Hunt — Jan 26 + Feb 2 if gate passes; Feb 2 + Feb 9 if missed"
+        },
+        {
+          "number": 316,
+          "title": "Launch: upgrade Supabase to Pro for launch month"
+        },
+        {
+          "number": 315,
+          "title": "Launch: prepare launch assets"
+        },
+        {
+          "number": 314,
+          "title": "Launch: hit the Jan 25 exit gate"
+        },
+        {
+          "number": 313,
+          "title": "Launch: outreach, users first (Dec 7 to 20), then teams (Jan 4 to 22)"
+        },
+        {
+          "number": 312,
+          "title": "Launch: seed Wave 1 and Wave 2 boards to a 3–5 post floor"
+        }
+      ],
+      "prs": [
+        {
+          "number": 334,
+          "title": "feat(landing): adopt open editorial hero and expand display theme tokens"
+        },
+        {
+          "number": 332,
+          "title": "chore(deps): bump react-router from 7.18.4 to 7.18.7 in /web"
+        },
+        {
+          "number": 301,
+          "title": "chore: refresh the live status block"
+        }
+      ]
     },
     "deployedCommit": {
-      "sha": "e29a143",
+      "sha": "51c987e",
       "state": "READY",
-      "createdAt": "2026-11-15T08:02:13.925Z"
+      "createdAt": "2026-12-02T13:24:32.714Z"
     },
     "unitTests": "unknown"
   }
