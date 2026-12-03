@@ -9,7 +9,7 @@ import { BrandSymbol } from '../shell/BrandMark';
 import { SearchWell } from '../shell/SearchWell';
 import { useAuthDialog } from '../shell/auth';
 import { useComposer } from '../shell/composer';
-import { Button, Icon, SkeletonBlock } from '../ui';
+import { Button, SkeletonBlock } from '../ui';
 
 /**
  * Signed-out Landing Header: sticky brand mark, scroll-revealed compact search
@@ -156,10 +156,6 @@ export function LandingPage() {
               How it works
             </Link>
           </div>
-          <p className="mt-5 mb-0 inline-flex items-center justify-center gap-2 text-sm text-ink-muted">
-            <Icon name="shield" size={15} strokeWidth={1.8} />
-            <span>Independent community boards, not run by the products listed.</span>
-          </p>
         </div>
       </section>
 
