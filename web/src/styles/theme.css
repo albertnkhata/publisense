@@ -112,11 +112,11 @@
   --text-xl--line-height: 1.3;
   --text-2xl: 24px;
   --text-2xl--line-height: 1.2;
-  --text-hero: clamp(38px, 4.8vw, 62px);
-  --text-hero--line-height: 1.02;
+  --text-hero: clamp(34px, 4.4vw, 52px);
+  --text-hero--line-height: 1.05;
   --text-hero--letter-spacing: -0.025em;
-  --text-hero-lede: 18px;
-  --text-hero-lede--line-height: 1.6;
+  --text-hero-lede: 16.5px;
+  --text-hero-lede--line-height: 1.55;
 
   --font-weight-normal: 400;
   --font-weight-medium: 500;
@@ -150,11 +150,11 @@
   --spacing-row: 38px;
   --spacing-content: 728px;
   --spacing-feed: 752px;       /* top-bar reading column: 752 + gap-10 (64) + rail (320) = 1136 inner inside max-w-landing */
-  --spacing-hero: 960px;       /* signed-out landing hero headline measure (~15.5em at 62px) */
-  --spacing-hero-lede: 648px;  /* signed-out landing hero subhead measure (36em at 18px) */
-  --spacing-hero-search: 660px; /* elevated hero search bar max width */
-  --spacing-hero-bar: 60px;    /* elevated hero search bar height */
-  --spacing-hero-btn: 44px;    /* embedded hero search button height */
+  --spacing-hero: 820px;       /* signed-out landing hero headline measure */
+  --spacing-hero-lede: 590px;  /* signed-out landing hero subhead measure */
+  --spacing-hero-search: 600px; /* elevated hero search bar max width */
+  --spacing-hero-bar: 52px;    /* elevated hero search bar height */
+  --spacing-hero-btn: 38px;    /* embedded hero search button height */
   --spacing-rail: 320px;
   --spacing-rail-top: 68px;    /* TopBar (48px) + canvas top padding (pt-5 = 20px) so RightRail never jumps on scroll */
   --spacing-rail-gap: 40px;    /* fixed feed-to-rail gutter (clears PostCard's -mx-3 hover bleed by 28px) */

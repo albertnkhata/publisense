@@ -104,22 +104,22 @@ export function LandingPage() {
     <div className="flex flex-col">
       <section
         aria-labelledby="page-title"
-        className="pt-9 pb-10 max-sm:pt-6 max-sm:pb-8"
+        className="pt-7 pb-8 max-sm:pt-5 max-sm:pb-6"
       >
         <div className="mx-auto flex w-full flex-col items-center text-center">
           <h1 id="page-title" className="m-0 max-w-hero font-display text-hero font-medium text-balance text-ink">
             Find any product you use, and help shape what <em className="italic text-brand">ships</em> next.
           </h1>
-          <p className="mt-4 mb-0 max-w-hero-lede text-hero-lede text-ink-secondary max-sm:text-md">
+          <p className="mt-3 mb-0 max-w-hero-lede text-hero-lede text-ink-secondary max-sm:text-md">
             Public feedback boards for the products you use. Report issues, upvote requests, and follow updates in one place.
           </p>
-          <div id="hero-search-anchor" className="mt-7 w-full max-w-hero-search max-sm:mt-6">
+          <div id="hero-search-anchor" className="mt-6 w-full max-w-hero-search max-sm:mt-5">
             <SearchWell
-              triggerClassName="group h-hero-bar rounded-lg border-line-strong pr-2 pl-5 text-lg shadow-elevated max-sm:h-9 max-sm:pr-1 max-sm:pl-4 max-sm:text-md"
+              triggerClassName="group h-hero-bar rounded-lg border-line-strong pr-2 pl-4 text-md shadow-elevated max-sm:h-9 max-sm:pr-1 max-sm:pl-4"
               triggerAction={
                 <span
                   aria-hidden="true"
-                  className="inline-flex h-hero-btn shrink-0 items-center justify-center rounded-md bg-brand px-5 text-md font-semibold text-on-brand transition-colors duration-120 group-hover:bg-brand-hover max-sm:h-8 max-sm:px-4 max-sm:text-base"
+                  className="inline-flex h-hero-btn shrink-0 items-center justify-center rounded-md bg-brand px-4 text-base font-semibold text-on-brand transition-colors duration-120 group-hover:bg-brand-hover max-sm:h-8"
                 >
                   Search
                 </span>
