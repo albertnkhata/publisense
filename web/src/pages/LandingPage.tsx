@@ -107,7 +107,7 @@ export function LandingPage() {
         className="pt-8 pb-9 max-sm:pt-5 max-sm:pb-7"
       >
         <div className="mx-auto flex w-full flex-col items-center text-center">
-          <h1 id="page-title" className="m-0 max-w-hero font-display text-hero font-medium text-balance text-ink">
+          <h1 id="page-title" className="m-0 max-w-hero text-hero font-bold text-balance text-ink">
             Find any product you use, and help shape what <em className="italic text-brand">ships</em> next.
           </h1>
           <p className="mt-4 mb-0 max-w-hero-lede text-hero-lede text-ink-secondary max-sm:text-md">
