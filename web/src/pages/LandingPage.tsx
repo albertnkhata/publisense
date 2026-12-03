@@ -148,13 +148,6 @@ export function LandingPage() {
                 Claim your board
               </button>
             </span>
-            <span aria-hidden="true" className="text-line-strong max-sm:hidden">·</span>
-            <Link
-              to="/about"
-              className="border-b border-line-strong font-semibold text-ink no-underline transition-colors duration-120 hover:border-brand hover:text-brand"
-            >
-              How it works
-            </Link>
           </div>
         </div>
       </section>
