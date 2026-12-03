@@ -107,8 +107,9 @@ export function LandingPage() {
         className="pt-8 pb-9 max-sm:pt-5 max-sm:pb-7"
       >
         <div className="mx-auto flex w-full flex-col items-center text-center">
-          <h1 id="page-title" className="m-0 max-w-hero text-hero font-semibold text-balance text-ink">
-            Find any product. Shape what <span className="text-brand">ships</span> next.
+          <h1 id="page-title" className="m-0 max-w-hero text-hero font-semibold text-ink">
+            Find any product.
+            <br className="max-sm:hidden" /> Shape what <span className="text-brand">ships</span> next.
           </h1>
           <p className="mt-4 mb-0 max-w-hero-lede text-hero-lede text-ink-secondary max-sm:text-md">
             Public feedback boards for the products you use. Report issues, upvote requests, and follow updates in one place.

@@ -5,7 +5,8 @@ import { renderRoute } from '../prerender';
 describe('build-time prerendering', () => {
   it('renders crawlable HTML for / in Node', async () => {
     const html = await renderRoute('/');
-    expect(html).toContain('Find any product. Shape what');
+    expect(html).toContain('Find any product.');
+    expect(html).toContain('Shape what');
     expect(html).toContain('ships');
     expect(html).toContain('Public feedback boards for the products you use.');
     expect(html).toContain('Building one of these products?');
