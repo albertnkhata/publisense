@@ -104,29 +104,39 @@ export function LandingPage() {
     <div className="flex flex-col">
       <section
         aria-labelledby="page-title"
-        className="relative isolate mb-8 overflow-hidden rounded-lg border border-line hero-glow px-6 py-9 max-sm:px-4 max-sm:py-7"
+        className="pt-8 pb-9 max-sm:pt-9 max-sm:pb-10"
       >
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 hero-dots" />
         <div className="mx-auto flex w-full flex-col items-center text-center">
-          <h1 id="page-title" className="m-0 max-w-hero text-hero font-bold text-balance text-ink">
-            Find any product. Shape what ships next.
+          <h1 id="page-title" className="m-0 max-w-hero text-hero font-semibold text-ink">
+            Find any product.
+            <br /> Shape what <span className="text-brand">ships</span> next.
           </h1>
-          <p className="mt-3 mb-6 max-w-hero text-md text-balance text-ink-secondary">
+          <p className="mt-4 mb-0 max-w-hero-lede text-hero-lede text-ink-secondary max-sm:mt-5 max-sm:text-md">
             Public feedback boards for the products you use. Report issues, upvote requests, and follow updates in one place.
           </p>
-          <div id="hero-search-anchor" className="w-full max-w-dialog-lg">
-            <SearchWell triggerClassName="h-9 border-line-strong text-md" />
+          <div id="hero-search-anchor" className="mt-6 w-full max-w-hero-search max-sm:mt-7">
+            <SearchWell
+              triggerClassName="group h-hero-bar rounded-lg border-line-strong pr-2 pl-5 text-md shadow-elevated max-sm:pl-4"
+              triggerAction={
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-hero-btn shrink-0 items-center justify-center rounded-md bg-brand px-5 text-base font-semibold text-on-brand transition-colors duration-120 group-hover:bg-brand-hover max-sm:px-4"
+                >
+                  Search
+                </span>
+              }
+            />
           </div>
-          <div className="mt-5 inline-flex flex-wrap items-center justify-center gap-2 rounded-pill border border-line bg-card px-4 py-2 text-sm text-ink-secondary">
-            <span>Have feedback on a product?</span>
+          <p className="mt-5 mb-0 text-base text-ink-muted max-sm:mt-6">
+            Have feedback on a product?{' '}
             <button
               type="button"
               onClick={() => openComposer()}
-              className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-brand hover:underline"
+              className="cursor-pointer border-0 border-b border-line-strong bg-transparent p-0 font-semibold text-ink transition-colors duration-120 hover:border-brand hover:text-brand"
             >
-              Post it →
+              Post it
             </button>
-          </div>
+          </p>
         </div>
       </section>
 

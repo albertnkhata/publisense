@@ -37,7 +37,7 @@
   --bg-glass: rgba(255, 255, 255, 0.9);   /* sticky top bar and tab bar */
   --overlay: rgba(0, 0, 0, 0.48);         /* dialog backdrop */
   --shadow-overlay-value: 0 16px 40px -12px rgba(0, 0, 0, 0.22);
-  --hero-glow-value: radial-gradient(65% 90% at 50% 0%, rgba(0, 71, 171, 0.06) 0%, rgba(0, 71, 171, 0) 75%);
+  --shadow-elevated-value: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 34px -14px rgba(15, 23, 42, 0.12), 0 2px 6px -2px rgba(15, 23, 42, 0.05);
 
   color-scheme: light;
 }
@@ -82,7 +82,7 @@
   --bg-glass: rgba(18, 18, 19, 0.88);
   --overlay: rgba(0, 0, 0, 0.5);
   --shadow-overlay-value: 0 16px 40px -12px rgba(0, 0, 0, 0.6);
-  --hero-glow-value: radial-gradient(65% 90% at 50% 0%, rgba(77, 141, 255, 0.1) 0%, rgba(77, 141, 255, 0) 75%);
+  --shadow-elevated-value: 0 1px 2px rgba(0, 0, 0, 0.25), 0 14px 34px -14px rgba(0, 0, 0, 0.55), 0 2px 6px -2px rgba(0, 0, 0, 0.35);
 
   color-scheme: dark;
 }
@@ -111,9 +111,11 @@
   --text-xl--line-height: 1.3;
   --text-2xl: 24px;
   --text-2xl--line-height: 1.2;
-  --text-hero: clamp(28px, 4.2vw, 40px);
-  --text-hero--line-height: 1.14;
+  --text-hero: clamp(36px, 4.6vw, 57px);
+  --text-hero--line-height: 1.08;
   --text-hero--letter-spacing: -0.02em;
+  --text-hero-lede: 17px;
+  --text-hero-lede--line-height: 1.58;
 
   --font-weight-normal: 400;
   --font-weight-medium: 500;
@@ -147,7 +149,11 @@
   --spacing-row: 38px;
   --spacing-content: 728px;
   --spacing-feed: 752px;       /* top-bar reading column: 752 + gap-10 (64) + rail (320) = 1136 inner inside max-w-landing */
-  --spacing-hero: 840px;       /* signed-out landing hero headline measure */
+  --spacing-hero: 890px;       /* signed-out landing hero headline measure */
+  --spacing-hero-lede: 620px;  /* signed-out landing hero subhead measure */
+  --spacing-hero-search: 630px; /* elevated hero search bar max width */
+  --spacing-hero-bar: 56px;    /* elevated hero search bar height */
+  --spacing-hero-btn: 40px;    /* embedded hero search button height */
   --spacing-rail: 320px;
   --spacing-rail-top: 68px;    /* TopBar (48px) + canvas top padding (pt-5 = 20px) so RightRail never jumps on scroll */
   --spacing-rail-gap: 40px;    /* fixed feed-to-rail gutter (clears PostCard's -mx-3 hover bleed by 28px) */
@@ -231,8 +237,9 @@
   /* Board colour comes from data via style={{ '--board-color': board.color }}. */
   --color-board: var(--board-color, var(--ink-muted));
 
-  /* Elevation is the only place shadows appear (menus, dialogs, toasts). */
+  /* Elevation is the only place shadows appear (menus, dialogs, toasts, hero search). */
   --shadow-overlay: var(--shadow-overlay-value);
+  --shadow-elevated: var(--shadow-elevated-value);
 }
 
 /* ---------------------------------------------------------------------------
@@ -283,18 +290,6 @@
   &::-webkit-scrollbar {
     display: none;
   }
-}
-
-/* Soft cobalt radial wash + radial-masked dot-grid backdrop for signed-out / hero. */
-@utility hero-glow {
-  background-image: var(--hero-glow-value);
-}
-
-@utility hero-dots {
-  background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
-  background-size: 20px 20px;
-  -webkit-mask-image: radial-gradient(75% 85% at 50% 30%, #000 25%, transparent 100%);
-  mask-image: radial-gradient(75% 85% at 50% 30%, #000 25%, transparent 100%);
 }
 
 /* Respect reduced motion everywhere, including transitions inside primitives. */
