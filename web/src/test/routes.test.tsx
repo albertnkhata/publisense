@@ -105,21 +105,22 @@ describe('routes', () => {
     expect(screen.getByRole('complementary', { name: 'Sidebar' })).toBeTruthy();
   });
 
-  it('unknown paths render NotFound inside the focused rail-less TopBar shell even when signed in', () => {
+  it('unknown paths render NotFound without a docked NavRail while keeping the signed-in TopBar toggle', () => {
     renderAt('/nope/really', TEST_VIEWER);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Page not found');
     expect(screen.queryByRole('complementary', { name: 'Main navigation' })).toBeNull();
     expect(screen.queryByRole('complementary', { name: 'Sidebar' })).toBeNull();
     const header = screen.getByRole('banner');
-    expect(within(header).queryByRole('button', { name: /sidebar/i })).toBeNull();
-    expect(within(header).getByRole('link', { name: 'Feed' }).getAttribute('href')).toBe('/feed');
+    expect(within(header).getByRole('button', { name: /sidebar/i })).toBeTruthy();
+    expect(within(header).queryByRole('link', { name: 'Feed' })).toBeNull();
     expect(document.getElementById('main')!.className).toContain('max-w-content');
   });
 
   // Route shell classification:
-  // - Signed-out visitors never see NavRail on any route (consistent TopBar with Feed & Categories).
-  // - Signed-in members see NavRail on WIDE_WITH_NAV (/admin/*, /categories, /c/:category), `/` and RAIL routes,
-  //   and stay rail-less on WIDE_NO_NAV (manage), FOCUSED_NARROW (notifications, settings, 404) and /messages.
+  // - Signed-out visitors never see NavRail or sidebar toggle (consistent TopBar with Feed & Categories).
+  // - Signed-in members always see the same TopBar (with sidebar toggle, no Feed/Categories links):
+  //   - WIDE_WITH_NAV (/admin/*, /categories, /c/:category), `/` and RAIL dock NavRail at xl+.
+  //   - WIDE_NO_NAV (manage), FOCUSED_NARROW (notifications, settings, 404) and /messages keep NavRail closed (drawer-only).
   // - SITE: SiteHeader + SiteFooter, no NavRail, no RightRail, max-w-content.
   const paths = CASES.map(([p]) => p);
   const WIDE_WITH_NAV = [...paths.filter((p) => p.startsWith('/admin')), '/categories', '/c/dev'];
@@ -133,59 +134,62 @@ describe('routes', () => {
     expect([...WIDE_WITH_NAV, ...WIDE_NO_NAV, ...FOCUSED_NARROW, ...SITE, ...LANDING, ...RAIL].sort()).toEqual([...paths].sort());
   });
 
-  function expectTopBar({ nav }: { nav: boolean }) {
+  function expectTopBar({ docked, signedIn }: { docked: boolean; signedIn: boolean }) {
     expect(screen.queryByRole('complementary', { name: 'Sidebar' })).toBeNull();
     const header = screen.getAllByRole('banner')[0]!;
     expect(header.className.split(/\s+/)).toContain('flex');
     expect(header.className).not.toContain('max-lg:flex');
     expect(screen.getAllByRole('button', { name: /search/i }).length).toBeGreaterThan(0);
-    if (nav) {
+    if (docked) {
       expect(screen.getByRole('complementary', { name: 'Main navigation' })).toBeTruthy();
+    } else {
+      expect(screen.queryByRole('complementary', { name: 'Main navigation' })).toBeNull();
+    }
+    if (signedIn) {
       expect(within(header).getByRole('button', { name: /sidebar/i })).toBeTruthy();
       expect(within(header).queryByRole('link', { name: 'Feed' })).toBeNull();
     } else {
-      expect(screen.queryByRole('complementary', { name: 'Main navigation' })).toBeNull();
       expect(within(header).queryByRole('button', { name: /sidebar/i })).toBeNull();
       expect(within(header).getByRole('link', { name: 'Feed' }).getAttribute('href')).toBe('/feed');
       expect(within(header).getByRole('link', { name: 'Categories' }).getAttribute('href')).toBe('/categories');
     }
   }
 
-  it.each(WIDE_WITH_NAV)('%s has TopBar + NavRail when signed in, and drops NavRail when signed out', (path) => {
+  it.each(WIDE_WITH_NAV)('%s docks NavRail when signed in and drops it when signed out', (path) => {
     const first = renderAt(path);
-    expectTopBar({ nav: false });
+    expectTopBar({ docked: false, signedIn: false });
     expect(document.getElementById('main')!.className).toContain('max-w-wide');
     expect(document.getElementById('main')!.className).not.toContain('max-w-content');
     first.unmount();
 
     renderAt(path, TEST_VIEWER);
-    expectTopBar({ nav: true });
+    expectTopBar({ docked: true, signedIn: true });
     expect(document.getElementById('main')!.className).toContain('max-w-wide');
     expect(document.getElementById('main')!.className).not.toContain('max-w-content');
   });
 
-  it.each(WIDE_NO_NAV)('%s drops both rails and the sidebar toggle even when signed in, and uses wide column width', (path) => {
+  it.each(WIDE_NO_NAV)('%s keeps NavRail drawer-only when signed in, and uses wide column width', (path) => {
     renderAt(path, TEST_VIEWER);
-    expectTopBar({ nav: false });
+    expectTopBar({ docked: false, signedIn: true });
     const main = document.getElementById('main')!;
     expect(main.className).toContain('max-w-wide');
     expect(main.className).not.toContain('max-w-content');
   });
 
-  it('/messages uses TopBar without NavRail or sidebar toggle, with fill layout', () => {
+  it('/messages keeps NavRail drawer-only with consistent signed-in TopBar and fill layout', () => {
     renderAt('/messages', TEST_VIEWER);
     expect(screen.queryByRole('complementary', { name: 'Main navigation' })).toBeNull();
     expect(screen.queryByRole('complementary', { name: 'Sidebar' })).toBeNull();
     const header = screen.getAllByRole('banner')[0]!;
     expect(header.className.split(/\s+/)).toContain('flex');
     expect(header.className).not.toContain('max-lg:flex');
-    expect(within(header).queryByRole('button', { name: /sidebar/i })).toBeNull();
-    expect(within(header).getByRole('link', { name: 'Feed' }).getAttribute('href')).toBe('/feed');
+    expect(within(header).getByRole('button', { name: /sidebar/i })).toBeTruthy();
+    expect(within(header).queryByRole('link', { name: 'Feed' })).toBeNull();
   });
 
-  it.each(FOCUSED_NARROW)('%s drops both rails and the sidebar toggle even when signed in, and keeps the narrow reading column', (path) => {
+  it.each(FOCUSED_NARROW)('%s keeps NavRail drawer-only when signed in, and keeps the narrow reading column', (path) => {
     renderAt(path, TEST_VIEWER);
-    expectTopBar({ nav: false });
+    expectTopBar({ docked: false, signedIn: true });
     const main = document.getElementById('main')!;
     expect(main.className).toContain('max-w-content');
     expect(main.className).not.toContain('max-w-wide');

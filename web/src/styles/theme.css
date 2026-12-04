@@ -179,11 +179,12 @@
   /* Breakpoints. Used as max-* variants: max-sm = narrower than 520px, etc. */
   --breakpoint-sm: 520px;
   --breakpoint-md: 720px;
-  /* Collapse order as the window narrows (#206): the nav collapses first (below xl:
-     1280px), then the right rail hides (below lg: 1152px), and only then does the
-     feed column give up width. */
+  /* Collapse order as the window narrows (#206): the nav switches to drawer-only
+     first (below xl: 1400px, where 240 nav + 48 gutters + 728 content + 40 gap +
+     320 rail = 1376px), then the right rail hides (below lg: 1152px), and only
+     then does the feed column give up width. */
   --breakpoint-lg: 1152px;
-  --breakpoint-xl: 1280px;
+  --breakpoint-xl: 1400px;
 
   /* Motion: 120 ms hover/press, 180 ms overlays, ease-out */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 
-/** Matches the theme breakpoints (theme.css): sm 520, md 720, lg 1152, xl 1280. */
+/** Matches the theme breakpoints (theme.css): sm 520, md 720, lg 1152, xl 1400. */
 export const MQ = {
   sm: '(max-width: 519.98px)',
   md: '(max-width: 719.98px)',
   lg: '(max-width: 1151.98px)',
-  xl: '(max-width: 1279.98px)',
+  xl: '(max-width: 1399.98px)',
 } as const;
 
 export function useMediaQuery(query: string): boolean {

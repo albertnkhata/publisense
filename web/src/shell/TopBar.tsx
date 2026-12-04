@@ -24,12 +24,12 @@ const topNavLink = ({ isActive }: { isActive: boolean }) =>
  * - Center: SearchWell (omitted on `/` and `/search` where the page has its own top search bar).
  * - Right: Post feedback (C), Messages, Notifications, and UserMenu / Sign in.
  */
-export function TopBar({ showNavToggle = true }: { showNavToggle?: boolean } = {}) {
+export function TopBar({ showNavToggle = true, drawerOnly = false }: { showNavToggle?: boolean; drawerOnly?: boolean } = {}) {
   const { pathname } = useLocation();
   const { viewer, ready } = useViewer();
   const { openAuth } = useAuthDialog();
   const { openComposer } = useComposer();
-  const { collapsed, toggle } = useNavCollapsed();
+  const { collapsed, toggle } = useNavCollapsed(drawerOnly);
   const unread = useUnreadCount(viewer?.id ?? null).data ?? 0;
   const messages = useMessagesEnabled(viewer?.id ?? null);
   const dmUnread = useDmUnread(viewer?.id ?? null);
