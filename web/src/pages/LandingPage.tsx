@@ -138,17 +138,6 @@ export function LandingPage() {
                 Post it →
               </button>
             </span>
-            <span aria-hidden="true" className="text-line-strong max-sm:hidden">·</span>
-            <span>
-              Building a product?{' '}
-              <button
-                type="button"
-                onClick={() => openClaim()}
-                className="cursor-pointer border-0 border-b border-line-strong bg-transparent p-0 font-semibold text-ink transition-colors duration-120 hover:border-brand hover:text-brand"
-              >
-                Claim your board
-              </button>
-            </span>
           </div>
         </div>
       </section>

@@ -222,12 +222,6 @@ describe('signed-out landing', () => {
     expect(within(dialog).getByText(/Sign in to post feedback/)).toBeTruthy();
   });
 
-  it('Claim your board in the hero opens the claim dialog before sign-up', async () => {
-    renderApp({ path: '/' });
-    fireEvent.click(await screen.findByRole('button', { name: 'Claim your board' }));
-    expect(await screen.findByRole('dialog', { name: 'Claim your product' })).toBeTruthy();
-  });
-
   it('Claim your product opens the claim dialog before sign-up', async () => {
     renderApp({ path: '/' });
     fireEvent.click(await screen.findByRole('button', { name: 'Claim your product' }));
