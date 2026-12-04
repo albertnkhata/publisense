@@ -39,11 +39,11 @@ const DevKit = import.meta.env.DEV ? lazy(() => import('./pages/DevKit')) : null
 
 /**
  * FOUNDATION §9 route table. Real paths; the mockup's #hash routes do not carry over.
- * - Public & user routes share a TopBar-first AppShell (no left NavRail) with mobile TabBar:
- *   - Browse routes (/feed, /search, /b/:board, /h/:hub, /post/:id, /u/:handle) include RightRail.
- *   - Wide discovery (/, /categories, /c/:category) and Manage drop RightRail for a wide column.
- *   - Focused/utility routes (Notifications, Settings, 404) use a narrow centered column; Messages uses fill.
- * - Staff `/admin/*` opts into the left NavRail (`STAFF_PAGE`) for AdminSections.
+ * - Signed-out visitors see a consistent rail-less TopBar frame (with Feed & Categories
+ *   links) across every app route — zero layout shift from `/` to boards, posts, or categories.
+ * - Signed-in members get the left NavRail on browse routes (/, /feed, /categories,
+ *   /c/:category, /search, /b/:board, /h/:hub, /post/:id, /u/:handle) and /admin/*,
+ *   while focused/utility routes (Manage, Notifications, Settings, Messages, 404) stay rail-less.
  * - Standalone links (about, terms, privacy, password reset, unsubscribe) use SITE_PAGE.
  */
 export const routes = [

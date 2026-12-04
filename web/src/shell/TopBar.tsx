@@ -68,14 +68,16 @@ export function TopBar({ showNavToggle = true }: { showNavToggle?: boolean } = {
             <BrandSymbol />
             <span className="text-lg font-bold whitespace-nowrap">Publisense</span>
           </Link>
-          <nav aria-label="Primary" className="ml-2 flex items-center gap-1 max-sm:hidden">
-            <NavLink to="/feed" className={topNavLink}>
-              Feed
-            </NavLink>
-            <NavLink to="/categories" className={topNavLink}>
-              Categories
-            </NavLink>
-          </nav>
+          {!showNavToggle ? (
+            <nav aria-label="Primary" className="ml-2 flex items-center gap-1 max-sm:hidden">
+              <NavLink to="/feed" className={topNavLink}>
+                Feed
+              </NavLink>
+              <NavLink to="/categories" className={topNavLink}>
+                Categories
+              </NavLink>
+            </nav>
+          ) : null}
         </span>
 
         {showSearch ? (

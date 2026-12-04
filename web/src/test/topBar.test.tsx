@@ -57,8 +57,8 @@ describe('TopBar', () => {
     );
 
     expect(screen.getByRole('link', { name: 'Publisense home' }).getAttribute('href')).toBe('/');
-    expect(screen.getByRole('link', { name: 'Feed' }).getAttribute('href')).toBe('/feed');
-    expect(screen.getByRole('link', { name: 'Categories' }).getAttribute('href')).toBe('/categories');
+    expect(screen.queryByRole('link', { name: 'Feed' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Categories' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Search products, posts, hubs' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'More' })).toBeTruthy();
@@ -121,7 +121,7 @@ describe('TopBar', () => {
     expect(routeComposerScope('/feed')).toEqual({});
   });
 
-  it('hides the sidebar toggle and disables the [ shortcut when showNavToggle is false', () => {
+  it('hides the sidebar toggle, disables the [ shortcut, and shows Feed & Categories links when showNavToggle is false', () => {
     renderWith(
       <ComposerProvider>
         <TopBar showNavToggle={false} />
@@ -130,6 +130,8 @@ describe('TopBar', () => {
     );
 
     expect(screen.queryByRole('button', { name: /sidebar/i })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Feed' }).getAttribute('href')).toBe('/feed');
+    expect(screen.getByRole('link', { name: 'Categories' }).getAttribute('href')).toBe('/categories');
     fireEvent.keyDown(document.body, { key: '[' });
     expect(window.localStorage.getItem('publisense:nav-collapsed')).toBeNull();
   });

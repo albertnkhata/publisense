@@ -3,13 +3,13 @@ import { useMatches } from 'react-router';
 /**
  * Per-route shell options, set on a route's `handle` in App.tsx and read by
  * AppShell. The deepest route that says something wins, key by key, so a
- * parent can opt a whole branch in or out (as /admin or /messages does) and
- * a child can override it.
+ * parent can opt a whole branch out (as /messages does) and a child can
+ * override it.
  *
- * - `nav: true` mounts the left NavRail (and its TopBar sidebar toggle). Off
- *   by default: public/user routes navigate through TopBar (Brand, Feed,
- *   Categories, Search, Account) for a single consistent frame without left-rail
- *   layout shifts; `/admin/*` opts in for its staff sections.
+ * - `nav: true` (default on app routes) mounts the left NavRail (and its TopBar
+ *   sidebar toggle) when signed in. Signed-out visitors always get the rail-less
+ *   TopBar frame across every route so landing → board/post/category has zero
+ *   layout shift. Focused/utility routes opt out with `nav: false`.
  * - `rail: false` drops the right rail (boards cards, claim line).
  * - `width` sizes the content column when the right rail is off:
  *   - `'wide'` (the default without a rail) widens it to `max-w-wide`
@@ -51,21 +51,21 @@ export interface ShellLayout {
   fill: boolean;
 }
 
-/** `/`, `/categories` and `/c/:category`: wide discovery directory without side rails. */
+/** `/`, `/categories` and `/c/:category`: wide discovery directory (NavRail when signed in, no right rail). */
 export const EXPLORE_PAGE = { rail: false, width: 'wide' } as const satisfies ShellHandle;
-/** Board/hub management workspace: no side rails, wide column. */
-export const MANAGE_PAGE = { rail: false, width: 'wide' } as const satisfies ShellHandle;
-/** Focused single-column app screens (Settings, Notifications, 404): no side rails, narrow column. */
-export const FOCUSED_PAGE = { rail: false, width: 'narrow' } as const satisfies ShellHandle;
-/** Messages workspace: one screen tall, full-width, no side rails. */
-export const MESSAGES_PAGE = { rail: false, width: 'wide', fill: true } as const satisfies ShellHandle;
 /** `/admin` workspace: left NavRail (with AdminSections), no right rail, wide column. */
-export const STAFF_PAGE = { nav: true, rail: false, width: 'wide' } as const satisfies ShellHandle;
+export const STAFF_PAGE = { rail: false, width: 'wide' } as const satisfies ShellHandle;
+/** Board/hub management workspace: no side rails, wide column. */
+export const MANAGE_PAGE = { nav: false, rail: false, width: 'wide' } as const satisfies ShellHandle;
+/** Focused single-column app screens (Settings, Notifications, 404): no side rails, narrow column. */
+export const FOCUSED_PAGE = { nav: false, rail: false, width: 'narrow' } as const satisfies ShellHandle;
+/** Messages workspace: one screen tall, full-width, no side rails. */
+export const MESSAGES_PAGE = { nav: false, rail: false, width: 'wide', fill: true } as const satisfies ShellHandle;
 /** Website header instead of the app's chrome, reading-width column: about, legal, reset, unsubscribe. */
-export const SITE_PAGE = { chrome: 'site', rail: false, width: 'narrow' } as const satisfies ShellHandle;
+export const SITE_PAGE = { chrome: 'site', nav: false, rail: false, width: 'narrow' } as const satisfies ShellHandle;
 
 export function shellLayoutFor(handles: unknown[]): ShellLayout {
-  let nav = false;
+  let nav = true;
   let rail = true;
   let width: ShellWidth | undefined;
   let chrome: ShellChrome = 'app';
