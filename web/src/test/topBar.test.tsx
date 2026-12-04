@@ -118,4 +118,17 @@ describe('TopBar', () => {
     expect(routeComposerScope('/')).toEqual({});
     expect(routeComposerScope('/feed')).toEqual({});
   });
+
+  it('hides the sidebar toggle and disables the [ shortcut when showNavToggle is false', () => {
+    renderWith(
+      <ComposerProvider>
+        <TopBar showNavToggle={false} />
+      </ComposerProvider>,
+      { viewer: TEST_VIEWER, path: '/settings' },
+    );
+
+    expect(screen.queryByRole('button', { name: /sidebar/i })).toBeNull();
+    fireEvent.keyDown(document.body, { key: '[' });
+    expect(window.localStorage.getItem('publisense:nav-collapsed')).toBeNull();
+  });
 });
