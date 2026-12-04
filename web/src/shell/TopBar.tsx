@@ -12,9 +12,15 @@ import { UserMenu } from './UserMenu';
 import { useAuthDialog } from './auth';
 import { routeComposerScope, useComposer } from './composer';
 
+const topNavLink = ({ isActive }: { isActive: boolean }) =>
+  cx(
+    'inline-flex h-7 items-center rounded-md px-2 text-sm font-medium whitespace-nowrap no-underline transition-colors duration-120',
+    isActive ? 'bg-brand-soft font-semibold text-brand' : 'text-ink-secondary hover:bg-subtle hover:text-ink',
+  );
+
 /**
- * Full-width sticky TopBar seated above the left NavRail and main column.
- * - Left: Sidebar toggle (aligned over the NavRail's 40px icon column) + BrandSymbol + wordmark.
+ * Full-width sticky TopBar seated above the main column (and optional NavRail on /admin).
+ * - Left: optional Sidebar toggle + BrandSymbol + wordmark + Feed · Categories links.
  * - Center: SearchWell (omitted on `/` and `/search` where the page has its own top search bar).
  * - Right: Post feedback (C), Messages, Notifications, and UserMenu / Sign in.
  */
@@ -62,6 +68,14 @@ export function TopBar({ showNavToggle = true }: { showNavToggle?: boolean } = {
             <BrandSymbol />
             <span className="text-lg font-bold whitespace-nowrap">Publisense</span>
           </Link>
+          <nav aria-label="Primary" className="ml-2 flex items-center gap-1 max-sm:hidden">
+            <NavLink to="/feed" className={topNavLink}>
+              Feed
+            </NavLink>
+            <NavLink to="/categories" className={topNavLink}>
+              Categories
+            </NavLink>
+          </nav>
         </span>
 
         {showSearch ? (

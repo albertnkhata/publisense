@@ -10,7 +10,6 @@ import { OnboardingDialog } from './OnboardingDialog';
 import { PwaWatcher } from './PwaWatcher';
 import { useTheme } from '../lib/ThemeProvider';
 import { useShortcut } from '../lib/useShortcut';
-import { useViewer } from '../lib/viewer';
 import { ClaimProvider } from '../claim/ClaimDialog';
 import { LandingFooter } from '../pages/LandingPage';
 import { ComposerProvider } from './composer';
@@ -27,7 +26,7 @@ import { useShellLayout } from './layout';
  * RightRail (above lg) · TabBar (sm).
  *
  * A route configures its shell via `handle` (see shell/layout.ts):
- * - `nav` controls the left NavRail (`'always'`, `'signedIn'`, or `'none'`).
+ * - `nav: true` mounts the left NavRail (and its TopBar sidebar toggle).
  * - `rail: false` drops the right rail; column is `max-w-wide` or `max-w-content`.
  * - `fill: true` creates a one-screen-tall edge-to-edge workspace (Messages).
  * - `chrome: 'site'` swaps app chrome for SiteHeader and SiteFooter.
@@ -37,9 +36,7 @@ export function AppShell() {
   const onTheme = useCallback(() => toggle(), [toggle]);
   useShortcut('d', onTheme, { ctrl: true });
   const { pathname } = useLocation();
-  const { viewer } = useViewer();
   const { nav, rail, width, chrome, fill } = useShellLayout();
-  const showNav = nav === 'always' || (nav === 'signedIn' && Boolean(viewer));
 
   useEffect(() => {
     // Board pages (/b/:slug) log their own page_view with boardId once the board loads;
@@ -77,9 +74,9 @@ export function AppShell() {
         </div>
       ) : (
         <div className={cx('flex flex-col bg-page text-ink', fill ? 'h-dvh overflow-hidden' : 'min-h-dvh')}>
-          <TopBar showNavToggle={showNav} />
+          <TopBar showNavToggle={nav} />
           <div className={cx('flex min-w-0 flex-1', fill && 'min-h-0')}>
-            {showNav ? <NavRail /> : null}
+            {nav ? <NavRail /> : null}
             <div className={cx('flex min-w-0 flex-1 flex-col', fill && 'min-h-0')}>
               <div
                 className={cx(

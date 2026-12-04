@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { AppShell } from './shell/AppShell';
-import { EXPLORE_PAGE, FOCUSED_PAGE, HOME_PAGE, MANAGE_PAGE, MESSAGES_PAGE, SITE_PAGE, STAFF_PAGE } from './shell/layout';
+import { EXPLORE_PAGE, FOCUSED_PAGE, MANAGE_PAGE, MESSAGES_PAGE, SITE_PAGE, STAFF_PAGE } from './shell/layout';
 import { NotFound } from './pages/NotFound';
 import { RouteError } from './pages/RouteError';
 import {
@@ -39,12 +39,11 @@ const DevKit = import.meta.env.DEV ? lazy(() => import('./pages/DevKit')) : null
 
 /**
  * FOUNDATION §9 route table. Real paths; the mockup's #hash routes do not carry over.
- * - Browse routes (/feed, /search, /b/:board, /h/:hub, /post/:id, /u/:handle) use
- *   the default AppShell (TopBar + left NavRail + RightRail + mobile TabBar).
- * - Wide discovery (/categories, /c/:category) and /admin keep NavRail without RightRail;
- *   `/` (HOME_PAGE) shows NavRail when signed in and drops it for the signed-out LandingPage.
- * - Focused/utility routes (Manage, Notifications, Settings, 404) and full-bleed Messages
- *   drop both rails and the TopBar sidebar toggle.
+ * - Public & user routes share a TopBar-first AppShell (no left NavRail) with mobile TabBar:
+ *   - Browse routes (/feed, /search, /b/:board, /h/:hub, /post/:id, /u/:handle) include RightRail.
+ *   - Wide discovery (/, /categories, /c/:category) and Manage drop RightRail for a wide column.
+ *   - Focused/utility routes (Notifications, Settings, 404) use a narrow centered column; Messages uses fill.
+ * - Staff `/admin/*` opts into the left NavRail (`STAFF_PAGE`) for AdminSections.
  * - Standalone links (about, terms, privacy, password reset, unsubscribe) use SITE_PAGE.
  */
 export const routes = [
@@ -53,7 +52,7 @@ export const routes = [
     element: <AppShell />,
     errorElement: <RouteError />,
     children: [
-      { index: true, handle: HOME_PAGE, element: <HomePage /> },
+      { index: true, handle: EXPLORE_PAGE, element: <HomePage /> },
       { path: 'feed', element: <FeedPage /> },
       { path: 'categories', handle: EXPLORE_PAGE, element: <CategoriesPage /> },
       { path: 'c/:category', handle: EXPLORE_PAGE, element: <CategoryPage /> },

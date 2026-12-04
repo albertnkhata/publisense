@@ -71,19 +71,22 @@ describe('routes', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(heading);
   });
 
-  it('/ renders the signed-in discovery home in the wide TopBar + NavRail shell without a right rail', () => {
+  it('/ renders the signed-in discovery home in the wide TopBar shell without side rails', () => {
     renderAt('/', TEST_VIEWER);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Home');
-    expect(screen.getByRole('complementary', { name: 'Main navigation' })).toBeTruthy();
+    expect(screen.queryByRole('complementary', { name: 'Main navigation' })).toBeNull();
     expect(screen.queryByRole('complementary', { name: 'Sidebar' })).toBeNull();
-    expect(screen.getByRole('banner')).toBeTruthy();
+    const header = screen.getByRole('banner');
+    expect(within(header).queryByRole('button', { name: /sidebar/i })).toBeNull();
+    expect(within(header).getByRole('link', { name: 'Feed' }).getAttribute('href')).toBe('/feed');
+    expect(within(header).getByRole('link', { name: 'Categories' }).getAttribute('href')).toBe('/categories');
     expect(document.getElementById('main')!.className).toContain('max-w-wide');
   });
 
-  it('/feed renders the feed inside the TopBar + NavRail shell with a right rail when signed in', () => {
+  it('/feed renders the feed inside the TopBar shell with a right rail and no left NavRail when signed in', () => {
     renderAt('/feed', TEST_VIEWER);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Feed');
-    expect(screen.getByRole('complementary', { name: 'Main navigation' })).toBeTruthy();
+    expect(screen.queryByRole('complementary', { name: 'Main navigation' })).toBeNull();
     expect(screen.getByRole('complementary', { name: 'Sidebar' })).toBeTruthy();
     expect(document.getElementById('main')!.className).toContain('max-w-content');
   });
@@ -93,10 +96,10 @@ describe('routes', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Page not found');
   });
 
-  it('/?scope=following redirects to /feed?scope=following and keeps the TopBar + NavRail shell for the sign-in gate', () => {
+  it('/?scope=following redirects to /feed?scope=following inside the TopBar + RightRail shell', () => {
     renderAt('/?scope=following');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Following');
-    expect(screen.getByRole('complementary', { name: 'Main navigation' })).toBeTruthy();
+    expect(screen.queryByRole('complementary', { name: 'Main navigation' })).toBeNull();
     expect(screen.getByRole('banner')).toBeTruthy();
     expect(screen.getByRole('complementary', { name: 'Sidebar' })).toBeTruthy();
   });
@@ -112,22 +115,22 @@ describe('routes', () => {
   });
 
   // Route shell classification:
-  // - WIDE_WITH_NAV: TopBar (with toggle) + NavRail, no RightRail, max-w-wide.
+  // - ADMIN: TopBar (with toggle) + NavRail, no RightRail, max-w-wide.
   // - WIDE_NO_NAV: TopBar (no toggle), no NavRail, no RightRail, max-w-wide.
   // - FOCUSED_NARROW: TopBar (no toggle), no NavRail, no RightRail, max-w-content.
   // - LANDING: signed-out `/` uses TopBar (no toggle), no NavRail, no RightRail, max-w-wide + footer.
-  // - RAIL: Browse routes with TopBar (with toggle) + NavRail + RightRail, max-w-content.
+  // - RAIL: Browse routes with TopBar (no toggle), no NavRail, RightRail, max-w-content.
   // - SITE: SiteHeader + SiteFooter, no NavRail, no RightRail, max-w-content.
   const paths = CASES.map(([p]) => p);
-  const WIDE_WITH_NAV = [...paths.filter((p) => p.startsWith('/admin')), '/categories', '/c/dev'];
-  const WIDE_NO_NAV = ['/b/supabase/manage', '/h/acme/manage'];
+  const ADMIN = paths.filter((p) => p.startsWith('/admin'));
+  const WIDE_NO_NAV = ['/categories', '/c/dev', '/b/supabase/manage', '/h/acme/manage'];
   const FOCUSED_NARROW = ['/notifications', '/settings'];
   const SITE = ['/about', '/privacy', '/terms', '/auth/reset', '/unsubscribe?token=abc'];
   const LANDING = ['/'];
   const RAIL = ['/feed', '/search?q=dark%20mode', '/b/supabase', '/b/supabase?tab=roadmap', '/h/acme', '/post/123', '/u/alex'];
 
   it('every route case is classified', () => {
-    expect([...WIDE_WITH_NAV, ...WIDE_NO_NAV, ...FOCUSED_NARROW, ...SITE, ...LANDING, ...RAIL].sort()).toEqual([...paths].sort());
+    expect([...ADMIN, ...WIDE_NO_NAV, ...FOCUSED_NARROW, ...SITE, ...LANDING, ...RAIL].sort()).toEqual([...paths].sort());
   });
 
   function expectTopBar({ nav }: { nav: boolean }) {
@@ -145,7 +148,7 @@ describe('routes', () => {
     }
   }
 
-  it.each(WIDE_WITH_NAV)('%s has TopBar and left NavRail, no right rail, and uses wide column width', (path) => {
+  it.each(ADMIN)('%s has TopBar and left NavRail, no right rail, and uses wide column width', (path) => {
     renderAt(path);
     expectTopBar({ nav: true });
     const main = document.getElementById('main')!;
@@ -220,22 +223,20 @@ describe('routes', () => {
     expect(main.className).not.toContain('max-w-wide');
   });
 
-  it.each(RAIL)('%s uses TopBar, left NavRail, and right rail', (path) => {
+  it.each(RAIL)('%s uses TopBar (no left NavRail) and right rail', (path) => {
     renderAt(path);
-    expect(screen.getByRole('complementary', { name: 'Main navigation' })).toBeTruthy();
+    expect(screen.queryByRole('complementary', { name: 'Main navigation' })).toBeNull();
     expect(screen.getByRole('complementary', { name: 'Sidebar' })).toBeTruthy();
     expect(document.getElementById('main')!.className).toContain('max-w-content');
     const header = screen.getAllByRole('banner')[0]!;
     expect(header.className.split(/\s+/)).toContain('flex');
     expect(header.className).not.toContain('max-lg:flex');
-    expect(within(header).getByRole('button', { name: /sidebar/i })).toBeTruthy();
+    expect(within(header).queryByRole('button', { name: /sidebar/i })).toBeNull();
   });
 
-  // About · Terms · Privacy live at the foot of the right rail on desktop, and are omitted from the left nav.
+  // About · Terms · Privacy live at the foot of the right rail on desktop.
   it.each(RAIL)('%s has About, Terms and Privacy in the right rail', (path) => {
     renderAt(path);
-    const nav = screen.getByRole('complementary', { name: 'Main navigation' });
-    expect(within(nav).queryByRole('navigation', { name: 'Legal links' })).toBeNull();
     const rail = screen.getByRole('complementary', { name: 'Sidebar' });
     const legal = within(rail).getByRole('navigation', { name: 'Legal links' });
     expect(within(legal).getByRole('link', { name: 'About' }).getAttribute('href')).toBe('/about');
@@ -257,40 +258,39 @@ describe('routes', () => {
 });
 
 describe('shellLayoutFor', () => {
-  it('defaults to NavRail + right rail and lets the deepest route that says something win', () => {
-    expect(shellLayoutFor([])).toEqual({ nav: 'always', rail: true, width: 'narrow', chrome: 'app', fill: false });
-    expect(shellLayoutFor([undefined, null, 'x', {}])).toEqual({ nav: 'always', rail: true, width: 'narrow', chrome: 'app', fill: false });
-    expect(shellLayoutFor([undefined, { rail: false }, undefined])).toEqual({ nav: 'always', rail: false, width: 'wide', chrome: 'app', fill: false });
-    expect(shellLayoutFor([{ rail: false }, { rail: true }])).toEqual({ nav: 'always', rail: true, width: 'narrow', chrome: 'app', fill: false });
+  it('defaults to no NavRail + right rail and lets the deepest route that says something win', () => {
+    expect(shellLayoutFor([])).toEqual({ nav: false, rail: true, width: 'narrow', chrome: 'app', fill: false });
+    expect(shellLayoutFor([undefined, null, 'x', {}])).toEqual({ nav: false, rail: true, width: 'narrow', chrome: 'app', fill: false });
+    expect(shellLayoutFor([undefined, { rail: false }, undefined])).toEqual({ nav: false, rail: false, width: 'wide', chrome: 'app', fill: false });
+    expect(shellLayoutFor([{ rail: false }, { rail: true }])).toEqual({ nav: false, rail: true, width: 'narrow', chrome: 'app', fill: false });
   });
 
-  it('supports nav modes (always, signedIn, none) with deepest route winning', () => {
-    expect(shellLayoutFor([{ nav: 'none', rail: false }])).toEqual({ nav: 'none', rail: false, width: 'wide', chrome: 'app', fill: false });
-    expect(shellLayoutFor([{ nav: 'signedIn', rail: false }])).toEqual({ nav: 'signedIn', rail: false, width: 'wide', chrome: 'app', fill: false });
-    expect(shellLayoutFor([{ nav: 'none' }, { nav: 'always' }]).nav).toBe('always');
-    expect(shellLayoutFor([{ nav: 'invalid' }]).nav).toBe('always');
+  it('supports opting into nav with deepest route winning', () => {
+    expect(shellLayoutFor([{ nav: true, rail: false }])).toEqual({ nav: true, rail: false, width: 'wide', chrome: 'app', fill: false });
+    expect(shellLayoutFor([{ nav: true }, { nav: false }]).nav).toBe(false);
+    expect(shellLayoutFor([{ nav: 'invalid' }]).nav).toBe(false);
   });
 
   it('sizes the column without the rail: wide by default, narrow on request, ignored with the rail', () => {
-    expect(shellLayoutFor([{ rail: false, width: 'narrow' }])).toEqual({ nav: 'always', rail: false, width: 'narrow', chrome: 'app', fill: false });
-    expect(shellLayoutFor([{ rail: false, width: 'wide' }])).toEqual({ nav: 'always', rail: false, width: 'wide', chrome: 'app', fill: false });
-    expect(shellLayoutFor([{ rail: false, width: 'narrow' }, { width: 'wide' }])).toEqual({ nav: 'always', rail: false, width: 'wide', chrome: 'app', fill: false });
-    expect(shellLayoutFor([{ rail: false }, { width: 'narrow' }])).toEqual({ nav: 'always', rail: false, width: 'narrow', chrome: 'app', fill: false });
-    expect(shellLayoutFor([{ rail: true, width: 'wide' }])).toEqual({ nav: 'always', rail: true, width: 'narrow', chrome: 'app', fill: false });
-    expect(shellLayoutFor([{ rail: false, width: 'huge' }])).toEqual({ nav: 'always', rail: false, width: 'wide', chrome: 'app', fill: false });
+    expect(shellLayoutFor([{ rail: false, width: 'narrow' }])).toEqual({ nav: false, rail: false, width: 'narrow', chrome: 'app', fill: false });
+    expect(shellLayoutFor([{ rail: false, width: 'wide' }])).toEqual({ nav: false, rail: false, width: 'wide', chrome: 'app', fill: false });
+    expect(shellLayoutFor([{ rail: false, width: 'narrow' }, { width: 'wide' }])).toEqual({ nav: false, rail: false, width: 'wide', chrome: 'app', fill: false });
+    expect(shellLayoutFor([{ rail: false }, { width: 'narrow' }])).toEqual({ nav: false, rail: false, width: 'narrow', chrome: 'app', fill: false });
+    expect(shellLayoutFor([{ rail: true, width: 'wide' }])).toEqual({ nav: false, rail: true, width: 'narrow', chrome: 'app', fill: false });
+    expect(shellLayoutFor([{ rail: false, width: 'huge' }])).toEqual({ nav: false, rail: false, width: 'wide', chrome: 'app', fill: false });
   });
 
   it('fill makes a one-screen page (Messages), never with the rail or site chrome', () => {
-    expect(shellLayoutFor([{ nav: 'none', rail: false, width: 'wide', fill: true }])).toEqual({ nav: 'none', rail: false, width: 'wide', chrome: 'app', fill: true });
+    expect(shellLayoutFor([{ rail: false, width: 'wide', fill: true }])).toEqual({ nav: false, rail: false, width: 'wide', chrome: 'app', fill: true });
     expect(shellLayoutFor([{ fill: true }]).fill).toBe(false);
     expect(shellLayoutFor([{ chrome: 'site', fill: true }]).fill).toBe(false);
   });
 
   it('site chrome always means no nav rail, no right rail, and the narrow column', () => {
-    expect(shellLayoutFor([{ chrome: 'site' }])).toEqual({ nav: 'none', rail: false, width: 'narrow', chrome: 'site', fill: false });
-    expect(shellLayoutFor([{ chrome: 'site', nav: 'always', rail: true, width: 'wide' }])).toEqual({ nav: 'none', rail: false, width: 'narrow', chrome: 'site', fill: false });
-    expect(shellLayoutFor([{ chrome: 'site' }, { chrome: 'app', rail: false }])).toEqual({ nav: 'always', rail: false, width: 'wide', chrome: 'app', fill: false });
-    expect(shellLayoutFor([{ chrome: 'web' }])).toEqual({ nav: 'always', rail: true, width: 'narrow', chrome: 'app', fill: false });
+    expect(shellLayoutFor([{ chrome: 'site' }])).toEqual({ nav: false, rail: false, width: 'narrow', chrome: 'site', fill: false });
+    expect(shellLayoutFor([{ chrome: 'site', nav: true, rail: true, width: 'wide' }])).toEqual({ nav: false, rail: false, width: 'narrow', chrome: 'site', fill: false });
+    expect(shellLayoutFor([{ chrome: 'site' }, { chrome: 'app', rail: false }])).toEqual({ nav: false, rail: false, width: 'wide', chrome: 'app', fill: false });
+    expect(shellLayoutFor([{ chrome: 'web' }])).toEqual({ nav: false, rail: true, width: 'narrow', chrome: 'app', fill: false });
   });
 });
 

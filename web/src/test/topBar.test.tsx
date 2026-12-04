@@ -57,6 +57,8 @@ describe('TopBar', () => {
     );
 
     expect(screen.getByRole('link', { name: 'Publisense home' }).getAttribute('href')).toBe('/');
+    expect(screen.getByRole('link', { name: 'Feed' }).getAttribute('href')).toBe('/feed');
+    expect(screen.getByRole('link', { name: 'Categories' }).getAttribute('href')).toBe('/categories');
     expect(screen.getByRole('button', { name: 'Search products, posts, hubs' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'More' })).toBeTruthy();
