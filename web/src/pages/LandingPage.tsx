@@ -104,30 +104,30 @@ export function LandingPage() {
     <div className="flex flex-col">
       <section
         aria-labelledby="page-title"
-        className="pt-8 pb-9 max-sm:pt-5 max-sm:pb-7"
+        className="pt-8 pb-9 max-sm:pt-9 max-sm:pb-10"
       >
         <div className="mx-auto flex w-full flex-col items-center text-center">
           <h1 id="page-title" className="m-0 max-w-hero text-hero font-semibold text-ink">
             Find any product.
-            <br className="max-sm:hidden" /> Shape what <span className="text-brand">ships</span> next.
+            <br /> Shape what <span className="text-brand">ships</span> next.
           </h1>
-          <p className="mt-4 mb-0 max-w-hero-lede text-hero-lede text-ink-secondary max-sm:text-md">
+          <p className="mt-4 mb-0 max-w-hero-lede text-hero-lede text-ink-secondary max-sm:mt-5 max-sm:text-md">
             Public feedback boards for the products you use. Report issues, upvote requests, and follow updates in one place.
           </p>
-          <div id="hero-search-anchor" className="mt-6 w-full max-w-hero-search max-sm:mt-5">
+          <div id="hero-search-anchor" className="mt-6 w-full max-w-hero-search max-sm:mt-7">
             <SearchWell
-              triggerClassName="group h-hero-bar rounded-lg border-line-strong pr-2 pl-5 text-md shadow-elevated max-sm:h-9 max-sm:pr-1 max-sm:pl-4"
+              triggerClassName="group h-hero-bar rounded-lg border-line-strong pr-2 pl-5 text-md shadow-elevated max-sm:pr-2 max-sm:pl-4"
               triggerAction={
                 <span
                   aria-hidden="true"
-                  className="inline-flex h-hero-btn shrink-0 items-center justify-center rounded-md bg-brand px-5 text-base font-semibold text-on-brand transition-colors duration-120 group-hover:bg-brand-hover max-sm:h-8 max-sm:px-4"
+                  className="inline-flex h-hero-btn shrink-0 items-center justify-center rounded-md bg-brand px-5 text-base font-semibold text-on-brand transition-colors duration-120 group-hover:bg-brand-hover max-sm:px-4"
                 >
                   Search
                 </span>
               }
             />
           </div>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-base text-ink-muted">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-base text-ink-muted max-sm:mt-6">
             <span>
               Have feedback?{' '}
               <button
