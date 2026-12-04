@@ -129,13 +129,13 @@ export function LandingPage() {
           </div>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-base text-ink-muted max-sm:mt-6">
             <span>
-              Have feedback?{' '}
+              Have feedback on a product?{' '}
               <button
                 type="button"
                 onClick={() => openComposer()}
                 className="cursor-pointer border-0 border-b border-line-strong bg-transparent p-0 font-semibold text-ink transition-colors duration-120 hover:border-brand hover:text-brand"
               >
-                Post it →
+                Post it
               </button>
             </span>
           </div>
