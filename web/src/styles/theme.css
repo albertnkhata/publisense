@@ -150,9 +150,10 @@
   --spacing-row: 38px;
   --spacing-content: 728px;
   --spacing-feed: 752px;       /* top-bar reading column: 752 + gap-10 (64) + rail (320) = 1136 inner inside max-w-landing */
-  --spacing-hero: 890px;       /* signed-out landing hero headline measure */
-  --spacing-hero-lede: 620px;  /* signed-out landing hero subhead measure */
-  --spacing-hero-search: 630px; /* elevated hero search bar max width */
+  --spacing-hero: 890px;          /* signed-out landing hero headline measure */
+  --spacing-hero-lede: 620px;     /* signed-out landing hero subhead measure */
+  --spacing-hero-lede-sm: 336px;  /* mobile hero subhead measure so lines step cleanly */
+  --spacing-hero-search: 630px;   /* elevated hero search bar max width */
   --spacing-hero-bar: 56px;    /* elevated hero search bar height */
   --spacing-hero-btn: 40px;    /* embedded hero search button height */
   --spacing-rail: 320px;

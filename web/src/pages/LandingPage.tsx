@@ -111,7 +111,7 @@ export function LandingPage() {
             Find any product.
             <br /> Shape what <span className="text-brand">ships</span> next.
           </h1>
-          <p className="mt-4 mb-0 max-w-hero-lede text-hero-lede text-ink-secondary max-sm:mt-5 max-sm:text-md">
+          <p className="mt-4 mb-0 max-w-hero-lede text-hero-lede text-ink-secondary max-sm:mt-5 max-sm:max-w-hero-lede-sm max-sm:text-md">
             Public feedback boards for the products you use. Report issues, upvote requests, and follow updates in one place.
           </p>
           <div id="hero-search-anchor" className="mt-6 w-full max-w-hero-search max-sm:mt-7">
