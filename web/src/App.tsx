@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { AppShell } from './shell/AppShell';
-import { EXPLORE_PAGE, FOCUSED_PAGE, MANAGE_PAGE, MESSAGES_PAGE, SITE_PAGE, STAFF_PAGE } from './shell/layout';
+import { EXPLORE_PAGE, FOCUSED_PAGE, MANAGE_PAGE, MESSAGES_PAGE, NO_RAIL_NARROW, SITE_PAGE, STAFF_PAGE } from './shell/layout';
 import { NotFound } from './pages/NotFound';
 import { RouteError } from './pages/RouteError';
 import {
@@ -42,8 +42,8 @@ const DevKit = import.meta.env.DEV ? lazy(() => import('./pages/DevKit')) : null
  * - Signed-out visitors see a consistent rail-less TopBar frame (with Feed & Categories
  *   links) across every app route — zero layout shift from `/` to boards, posts, or categories.
  * - Signed-in members get the left NavRail on browse routes (/, /feed, /categories,
- *   /c/:category, /search, /b/:board, /h/:hub, /post/:id, /u/:handle) and /admin/*,
- *   while focused/utility routes (Manage, Notifications, Settings, Messages, 404) stay rail-less.
+ *   /c/:category, /search, /b/:board, /h/:hub, /post/:id, /u/:handle), /notifications,
+ *   /messages/*, and /admin/*, while Manage, Settings, and 404 keep NavRail drawer-only.
  * - Standalone links (about, terms, privacy, password reset, unsubscribe) use SITE_PAGE.
  */
 export const routes = [
@@ -63,7 +63,7 @@ export const routes = [
       { path: 'h/:hub/manage', handle: MANAGE_PAGE, element: <HubManagePage /> },
       { path: 'post/:id', element: <PostPage /> },
       { path: 'u/:handle', element: <UserPage /> },
-      { path: 'notifications', handle: FOCUSED_PAGE, element: <NotificationsPage /> },
+      { path: 'notifications', handle: NO_RAIL_NARROW, element: <NotificationsPage /> },
       {
         path: 'messages',
         handle: MESSAGES_PAGE,

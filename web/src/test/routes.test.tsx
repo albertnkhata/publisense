@@ -119,20 +119,21 @@ describe('routes', () => {
   // Route shell classification:
   // - Signed-out visitors never see NavRail or sidebar toggle (consistent TopBar with Feed & Categories).
   // - Signed-in members always see the same TopBar (with sidebar toggle, no Feed/Categories links):
-  //   - WIDE_WITH_NAV (/admin/*, /categories, /c/:category), `/` and RAIL dock NavRail at xl+.
-  //   - WIDE_NO_NAV (manage), FOCUSED_NARROW (notifications, settings, 404) and /messages keep NavRail closed (drawer-only).
-  // - Without a docked NavRail, layouts widen to max-w-content-wide (832px) / max-w-landing (1200px).
+  //   - WIDE_WITH_NAV (/admin/*, /categories, /c/:category), NARROW_WITH_NAV (/notifications), `/`, `/messages` and RAIL dock NavRail at xl+.
+  //   - WIDE_NO_NAV (manage) and FOCUSED_NARROW (settings, 404) keep NavRail closed (drawer-only).
+  // - Without a docked NavRail, layouts widen to max-w-content-wide / max-w-landing.
   // - SITE: SiteHeader + SiteFooter, no NavRail, no RightRail, max-w-content.
   const paths = CASES.map(([p]) => p);
   const WIDE_WITH_NAV = [...paths.filter((p) => p.startsWith('/admin')), '/categories', '/c/dev'];
+  const NARROW_WITH_NAV = ['/notifications'];
   const WIDE_NO_NAV = ['/b/supabase/manage', '/h/acme/manage'];
-  const FOCUSED_NARROW = ['/notifications', '/settings'];
+  const FOCUSED_NARROW = ['/settings'];
   const SITE = ['/about', '/privacy', '/terms', '/auth/reset', '/unsubscribe?token=abc'];
   const LANDING = ['/'];
   const RAIL = ['/feed', '/search?q=dark%20mode', '/b/supabase', '/b/supabase?tab=roadmap', '/h/acme', '/post/123', '/u/alex'];
 
   it('every route case is classified', () => {
-    expect([...WIDE_WITH_NAV, ...WIDE_NO_NAV, ...FOCUSED_NARROW, ...SITE, ...LANDING, ...RAIL].sort()).toEqual([...paths].sort());
+    expect([...WIDE_WITH_NAV, ...NARROW_WITH_NAV, ...WIDE_NO_NAV, ...FOCUSED_NARROW, ...SITE, ...LANDING, ...RAIL].sort()).toEqual([...paths].sort());
   });
 
   function expectTopBar({ docked, signedIn }: { docked: boolean; signedIn: boolean }) {
@@ -169,6 +170,17 @@ describe('routes', () => {
     expect(document.getElementById('main')!.className).not.toContain('max-w-content');
   });
 
+  it.each(NARROW_WITH_NAV)('%s docks NavRail when signed in and widens to max-w-content-wide when signed out', (path) => {
+    const first = renderAt(path);
+    expectTopBar({ docked: false, signedIn: false });
+    expect(document.getElementById('main')!.className.split(/\s+/)).toContain('max-w-content-wide');
+    first.unmount();
+
+    renderAt(path, TEST_VIEWER);
+    expectTopBar({ docked: true, signedIn: true });
+    expect(document.getElementById('main')!.className.split(/\s+/)).toContain('max-w-content');
+  });
+
   it.each(WIDE_NO_NAV)('%s keeps NavRail drawer-only when signed in, and uses wide max-w-landing column width', (path) => {
     renderAt(path, TEST_VIEWER);
     expectTopBar({ docked: false, signedIn: true });
@@ -177,9 +189,9 @@ describe('routes', () => {
     expect(main.className).not.toContain('max-w-content');
   });
 
-  it('/messages keeps NavRail drawer-only with consistent signed-in TopBar and fill layout', () => {
+  it('/messages docks NavRail when signed in with consistent signed-in TopBar and fill layout', () => {
     renderAt('/messages', TEST_VIEWER);
-    expect(screen.queryByRole('complementary', { name: 'Main navigation' })).toBeNull();
+    expect(screen.getByRole('complementary', { name: 'Main navigation' })).toBeTruthy();
     expect(screen.queryByRole('complementary', { name: 'Sidebar' })).toBeNull();
     const header = screen.getAllByRole('banner')[0]!;
     expect(header.className.split(/\s+/)).toContain('flex');

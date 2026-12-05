@@ -55,12 +55,14 @@ export interface ShellLayout {
 export const EXPLORE_PAGE = { rail: false, width: 'wide' } as const satisfies ShellHandle;
 /** `/admin` workspace: left NavRail (with AdminSections), no right rail, wide column. */
 export const STAFF_PAGE = { rail: false, width: 'wide' } as const satisfies ShellHandle;
-/** Board/hub management workspace: no side rails, wide column. */
+/** Narrow reading column with NavRail when signed in (Notifications). */
+export const NO_RAIL_NARROW = { rail: false, width: 'narrow' } as const satisfies ShellHandle;
+/** Board/hub management workspace: drawer-only NavRail, no right rail, wide column. */
 export const MANAGE_PAGE = { nav: false, rail: false, width: 'wide' } as const satisfies ShellHandle;
-/** Focused single-column app screens (Settings, Notifications, 404): no side rails, narrow column. */
+/** Focused single-column app screens (Settings, 404): drawer-only NavRail, no right rail, narrow column. */
 export const FOCUSED_PAGE = { nav: false, rail: false, width: 'narrow' } as const satisfies ShellHandle;
-/** Messages workspace: one screen tall, full-width, no side rails. */
-export const MESSAGES_PAGE = { nav: false, rail: false, width: 'wide', fill: true } as const satisfies ShellHandle;
+/** Messages workspace: one screen tall, full-width beside NavRail when signed in, no right rail. */
+export const MESSAGES_PAGE = { rail: false, width: 'wide', fill: true } as const satisfies ShellHandle;
 /** Website header instead of the app's chrome, reading-width column: about, legal, reset, unsubscribe. */
 export const SITE_PAGE = { chrome: 'site', nav: false, rail: false, width: 'narrow' } as const satisfies ShellHandle;
 
