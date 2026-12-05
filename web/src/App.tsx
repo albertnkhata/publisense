@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { AppShell } from './shell/AppShell';
-import { EXPLORE_PAGE, MANAGE_PAGE, MESSAGES_PAGE, NO_RAIL_NARROW, SITE_PAGE, STAFF_PAGE } from './shell/layout';
+import { EXPLORE_PAGE, FOCUSED_PAGE, MANAGE_PAGE, MESSAGES_PAGE, SITE_PAGE, STAFF_PAGE } from './shell/layout';
 import { NotFound } from './pages/NotFound';
 import { RouteError } from './pages/RouteError';
 import {
@@ -39,11 +39,12 @@ const DevKit = import.meta.env.DEV ? lazy(() => import('./pages/DevKit')) : null
 
 /**
  * FOUNDATION §9 route table. Real paths; the mockup's #hash routes do not carry over.
- * App routes share the unified AppShell (TopBar + left NavRail + mobile TabBar),
- * with RightRail on feed/board/hub/post/profile/search/404 routes and wide/narrow
- * no-rail columns (with LandingFooter when `!fill`) on directory, utility, manage,
- * and admin pages. Standalone links (about, terms, privacy, password reset,
- * unsubscribe) use SITE_PAGE.
+ * - Signed-out visitors see a consistent rail-less TopBar frame (with Feed & Categories
+ *   links) across every app route — zero layout shift from `/` to boards, posts, or categories.
+ * - Signed-in members get the left NavRail on browse routes (/, /feed, /categories,
+ *   /c/:category, /search, /b/:board, /h/:hub, /post/:id, /u/:handle) and /admin/*,
+ *   while focused/utility routes (Manage, Notifications, Settings, Messages, 404) stay rail-less.
+ * - Standalone links (about, terms, privacy, password reset, unsubscribe) use SITE_PAGE.
  */
 export const routes = [
   {
@@ -62,7 +63,7 @@ export const routes = [
       { path: 'h/:hub/manage', handle: MANAGE_PAGE, element: <HubManagePage /> },
       { path: 'post/:id', element: <PostPage /> },
       { path: 'u/:handle', element: <UserPage /> },
-      { path: 'notifications', handle: NO_RAIL_NARROW, element: <NotificationsPage /> },
+      { path: 'notifications', handle: FOCUSED_PAGE, element: <NotificationsPage /> },
       {
         path: 'messages',
         handle: MESSAGES_PAGE,
@@ -73,13 +74,13 @@ export const routes = [
           { path: ':id', element: <ConversationPage /> },
         ],
       },
-      { path: 'settings', handle: NO_RAIL_NARROW, element: <SettingsPage /> },
+      { path: 'settings', handle: FOCUSED_PAGE, element: <SettingsPage /> },
       { path: 'about', handle: SITE_PAGE, element: <AboutPage /> },
       { path: 'privacy', handle: SITE_PAGE, element: <PrivacyPage /> },
       { path: 'terms', handle: SITE_PAGE, element: <TermsPage /> },
       { path: 'auth/reset', handle: SITE_PAGE, element: <AuthResetPage /> },
       { path: 'unsubscribe', handle: SITE_PAGE, element: <UnsubscribePage /> },
-      // Staff Command Centre: no right rail, wide content column (shell/layout.ts).
+      // Staff Command Centre: NavRail (with AdminSections), no right rail, wide content column.
       {
         path: 'admin',
         handle: STAFF_PAGE,
@@ -92,7 +93,7 @@ export const routes = [
           { path: 'team', element: <AdminTeamPage /> },
         ],
       },
-      { path: '*', element: <NotFound /> },
+      { path: '*', handle: FOCUSED_PAGE, element: <NotFound /> },
     ],
   },
   ...(DevKit

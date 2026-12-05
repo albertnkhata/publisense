@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router';
 import { compactCount, hasSupabaseConfig, isLive, logoSrc, shortAge, useBoards, useHubs, useTrending, type Board } from '../api';
+import { cx } from '../lib/cx';
 import { BoardAvatar, Card, SkeletonBlock } from '../ui';
 import { useClaim } from '../claim/ClaimDialog';
 import { LegalLinks } from './LegalLinks';
@@ -13,9 +14,12 @@ import { trendingTitle } from '../lib/trendingCopy';
  * only when there is activity, and "Recently added" (newest boards, with their
  * age), leaving out any board already in Trending.
  */
-export function RightRail() {
+export function RightRail({ wide = false }: { wide?: boolean } = {}) {
   return (
-    <aside aria-label="Sidebar" className="sticky top-rail-top flex w-rail shrink-0 flex-col gap-4 self-start max-lg:hidden">
+    <aside
+      aria-label="Sidebar"
+      className={cx('sticky top-rail-top flex shrink-0 flex-col gap-4 self-start max-lg:hidden', wide ? 'w-rail-wide' : 'w-rail')}
+    >
       {hasSupabaseConfig ? (
         <RailBoards />
       ) : (

@@ -12,18 +12,24 @@ import { UserMenu } from './UserMenu';
 import { useAuthDialog } from './auth';
 import { routeComposerScope, useComposer } from './composer';
 
+const topNavLink = ({ isActive }: { isActive: boolean }) =>
+  cx(
+    'inline-flex h-7 items-center rounded-md px-2 text-sm font-medium whitespace-nowrap no-underline transition-colors duration-120',
+    isActive ? 'bg-brand-soft font-semibold text-brand' : 'text-ink-secondary hover:bg-subtle hover:text-ink',
+  );
+
 /**
- * Full-width sticky TopBar seated above the left NavRail and main column.
- * - Left: Sidebar toggle (aligned over the NavRail's 40px icon column) + BrandSymbol + wordmark.
+ * Full-width sticky TopBar seated above the main column (and optional NavRail on /admin).
+ * - Left: optional Sidebar toggle + BrandSymbol + wordmark + Feed · Categories links.
  * - Center: SearchWell (omitted on `/` and `/search` where the page has its own top search bar).
  * - Right: Post feedback (C), Messages, Notifications, and UserMenu / Sign in.
  */
-export function TopBar() {
+export function TopBar({ showNavToggle = true, drawerOnly = false }: { showNavToggle?: boolean; drawerOnly?: boolean } = {}) {
   const { pathname } = useLocation();
   const { viewer, ready } = useViewer();
   const { openAuth } = useAuthDialog();
   const { openComposer } = useComposer();
-  const { collapsed, toggle } = useNavCollapsed();
+  const { collapsed, toggle } = useNavCollapsed(drawerOnly);
   const unread = useUnreadCount(viewer?.id ?? null).data ?? 0;
   const messages = useMessagesEnabled(viewer?.id ?? null);
   const dmUnread = useDmUnread(viewer?.id ?? null);
@@ -32,7 +38,7 @@ export function TopBar() {
     openComposer(routeComposerScope(pathname));
   };
   useShortcut('c', onPost);
-  useShortcut('[', toggle);
+  useShortcut('[', toggle, { enabled: showNavToggle });
 
   const showSearch = pathname !== '/search' && pathname !== '/';
 
@@ -40,18 +46,20 @@ export function TopBar() {
     <header className="sticky top-0 z-30 flex h-9 w-full shrink-0 items-center border-b border-line bg-glass px-3 backdrop-blur-md">
       <div className="flex w-full items-center gap-3 max-sm:gap-2">
         <span className="flex flex-1 items-center gap-1">
-          <Tooltip content={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} side="bottom" delay={0}>
-            <button
-              type="button"
-              onClick={toggle}
-              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              aria-expanded={!collapsed}
-              aria-keyshortcuts="["
-              className="grid h-8 w-gutter shrink-0 place-items-center rounded-md border-0 bg-transparent text-ink-secondary transition-colors duration-120 hover:bg-subtle hover:text-ink focus-visible:opacity-100 max-sm:hidden"
-            >
-              <Icon name="sidebar" size={18} strokeWidth={1.75} />
-            </button>
-          </Tooltip>
+          {showNavToggle ? (
+            <Tooltip content={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} side="bottom" delay={0}>
+              <button
+                type="button"
+                onClick={toggle}
+                aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                aria-expanded={!collapsed}
+                aria-keyshortcuts="["
+                className="grid h-8 w-gutter shrink-0 place-items-center rounded-md border-0 bg-transparent text-ink-secondary transition-colors duration-120 hover:bg-subtle hover:text-ink focus-visible:opacity-100 max-sm:hidden"
+              >
+                <Icon name="sidebar" size={18} strokeWidth={1.75} />
+              </button>
+            </Tooltip>
+          ) : null}
           <Link
             to="/"
             aria-label="Publisense home"
@@ -60,6 +68,16 @@ export function TopBar() {
             <BrandSymbol />
             <span className="text-lg font-bold whitespace-nowrap">Publisense</span>
           </Link>
+          {!showNavToggle ? (
+            <nav aria-label="Primary" className="ml-2 flex items-center gap-1 max-sm:hidden">
+              <NavLink to="/feed" className={topNavLink}>
+                Feed
+              </NavLink>
+              <NavLink to="/categories" className={topNavLink}>
+                Categories
+              </NavLink>
+            </nav>
+          ) : null}
         </span>
 
         {showSearch ? (

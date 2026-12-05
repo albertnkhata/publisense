@@ -42,13 +42,14 @@ function subscribeNav(onStoreChange: () => void): () => void {
   return () => navListeners.delete(onStoreChange);
 }
 
-export function useNavCollapsed() {
+export function useNavCollapsed(drawerOnly = false) {
   const belowXl = useMediaQuery(MQ.xl);
   const manual = useSyncExternalStore(subscribeNav, readCollapsed, () => false);
   const drawerOpen = useSyncExternalStore(subscribeNav, () => drawerOpenState, () => false);
 
-  const collapsed = belowXl ? !drawerOpen : manual;
-  const overlay = belowXl && drawerOpen;
+  const isDrawerMode = belowXl || drawerOnly;
+  const collapsed = isDrawerMode ? !drawerOpen : manual;
+  const overlay = isDrawerMode && drawerOpen;
 
   const closeOverlay = useCallback(() => {
     if (!drawerOpenState) return;
@@ -57,7 +58,7 @@ export function useNavCollapsed() {
   }, []);
 
   const toggle = useCallback(() => {
-    if (belowXl) {
+    if (isDrawerMode) {
       drawerOpenState = !drawerOpenState;
       notifyNav();
       return;
@@ -69,26 +70,26 @@ export function useNavCollapsed() {
       /* ignore */
     }
     notifyNav();
-  }, [belowXl]);
+  }, [isDrawerMode]);
 
-  return { collapsed, belowXl, overlay, toggle, closeOverlay };
+  return { collapsed, isDrawerMode, overlay, toggle, closeOverlay };
 }
 
 /**
- * Left navigation rail seated beneath the global TopBar. Every row shares one
- * 40px icon column (aligned directly under the sidebar toggle in TopBar), so
- * collapsing only hides labels: icons never move.
- * 240px wide at xl+ (1280px+); defaults to 64px below xl and expands as a
- * left-edge overlay drawer when toggled so the main column never squishes.
- * Hidden at sm, where the TabBar takes over.
+ * Left navigation rail seated beneath the global TopBar (signed-in only).
+ * - At xl+ (1400px+) on browse/admin routes (`drawerOnly={false}`): docks at
+ *   240px and can be collapsed to 64px via the TopBar toggle or `[`.
+ * - Below xl OR on focused routes (`drawerOnly={true}`): takes 0px when closed
+ *   and opens as a 240px left-edge overlay drawer when toggled.
+ * - Hidden at sm, where the TabBar takes over.
  */
-export function NavRail() {
+export function NavRail({ drawerOnly = false }: { drawerOnly?: boolean } = {}) {
   const { pathname } = useLocation();
   const { viewer } = useViewer();
-  const { collapsed, belowXl, overlay, closeOverlay } = useNavCollapsed();
+  const { collapsed, isDrawerMode, overlay, closeOverlay } = useNavCollapsed(drawerOnly);
   const staff = useIsPlatformAdmin(viewer?.id ?? null).data ?? false;
 
-  // Close the below-xl overlay drawer whenever the user navigates or presses Escape.
+  // Close the overlay drawer whenever the user navigates or presses Escape.
   useEffect(() => {
     closeOverlay();
   }, [pathname, closeOverlay]);
@@ -102,12 +103,10 @@ export function NavRail() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [overlay, closeOverlay]);
 
+  if (isDrawerMode && !overlay) return null;
+
   return (
     <>
-      {belowXl ? (
-        /* Permanently reserve the 64px rail slot below xl so expanding/collapsing the fixed drawer never causes body reflow or jitter. */
-        <div aria-hidden="true" className="w-nav-collapsed shrink-0 max-sm:hidden" />
-      ) : null}
       {overlay ? (
         <div
           aria-hidden="true"
@@ -122,8 +121,8 @@ export function NavRail() {
         className={cx(
           'group flex h-nav-height shrink-0 flex-col border-r border-line px-3 pt-3 pb-3 select-none',
           'transition-all duration-180 ease-out max-sm:hidden',
-          belowXl
-            ? cx('fixed top-9 left-0 z-30 bg-page', overlay ? 'w-nav shadow-overlay' : 'w-nav-collapsed')
+          isDrawerMode
+            ? 'fixed top-9 left-0 z-30 w-nav bg-page shadow-overlay'
             : cx('sticky top-9 z-20 bg-transparent', collapsed ? 'w-nav-collapsed' : 'w-nav'),
         )}
       >
