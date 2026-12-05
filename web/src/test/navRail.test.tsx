@@ -161,7 +161,7 @@ describe('NavRail links and layout', () => {
   it('hides NavRail below xl until expanded as an overlay drawer', () => {
     const origMatchMedia = window.matchMedia;
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: query.includes('1399.98'),
+      matches: query.includes('1439.98'),
       media: query,
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),

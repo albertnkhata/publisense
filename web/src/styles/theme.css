@@ -148,19 +148,18 @@
   --spacing-gutter: 40px;
   --spacing-row: 38px;
   --spacing-content: 728px;
-  --spacing-content-wide: 800px; /* no-navrail reading column: 800 + gap-9 (48) + rail-wide (352) = 1200px (max-w-landing) */
+  --spacing-content-wide: 760px; /* no-navrail reading column: 760 + gap-9 (48) + rail (352) = 1160px (max-w-landing) */
   --spacing-feed: 752px;       /* top-bar reading column: 752 + gap-10 (64) + rail (320) = 1136 inner inside max-w-landing */
   --spacing-hero: 890px;       /* signed-out landing hero headline measure */
   --spacing-hero-lede: 620px;  /* signed-out landing hero subhead measure */
   --spacing-hero-search: 630px; /* elevated hero search bar max width */
   --spacing-hero-bar: 56px;    /* elevated hero search bar height */
   --spacing-hero-btn: 40px;    /* embedded hero search button height */
-  --spacing-rail: 320px;
-  --spacing-rail-wide: 352px;  /* no-navrail right rail width */
+  --spacing-rail: 352px;
   --spacing-rail-top: 68px;    /* TopBar (48px) + canvas top padding (pt-5 = 20px) so RightRail never jumps on scroll */
   --spacing-rail-gap: 40px;    /* fixed feed-to-rail gutter (clears PostCard's -mx-3 hover bleed by 28px) */
-  --spacing-wide: 1088px;      /* content (728) + rail-gap (40) + rail (320) so wide and feed+rail pages share identical grid edges */
-  --spacing-landing: 1200px;    /* no-navrail wide container width (800 + 48 + 352) */
+  --spacing-wide: 1120px;      /* content (728) + rail-gap (40) + rail (352) so wide and feed+rail pages share identical grid edges */
+  --spacing-landing: 1160px;    /* no-navrail wide container width (760 + 48 + 352) */
   --spacing-dialog: 440px;      /* not in §3: standard dialog width (mockup 400–460) */
   --spacing-dialog-lg: 600px;   /* not in §3: composer-size dialog (mockup 600) */
   --spacing-alert: 360px;      /* not in §3: small centred prompt over a dialog (Save post?) */
@@ -182,11 +181,11 @@
   --breakpoint-sm: 520px;
   --breakpoint-md: 720px;
   /* Collapse order as the window narrows (#206): the nav switches to drawer-only
-     first (below xl: 1400px, where 240 nav + 48 gutters + 728 content + 40 gap +
-     320 rail = 1376px), then the right rail hides (below lg: 1152px), and only
+     first (below xl: 1440px, where 240 nav + 48 gutters + 728 content + 40 gap +
+     352 rail = 1408px), then the right rail hides (below lg: 1152px), and only
      then does the feed column give up width. */
   --breakpoint-lg: 1152px;
-  --breakpoint-xl: 1400px;
+  --breakpoint-xl: 1440px;
 
   /* Motion: 120 ms hover/press, 180 ms overlays, ease-out */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
