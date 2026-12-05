@@ -126,12 +126,17 @@ describe('TopBar', () => {
       <ComposerProvider>
         <TopBar showNavToggle={false} />
       </ComposerProvider>,
-      { viewer: TEST_VIEWER, path: '/settings' },
+      { viewer: TEST_VIEWER, path: '/feed' },
     );
 
     expect(screen.queryByRole('button', { name: /sidebar/i })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Feed' }).getAttribute('href')).toBe('/feed');
-    expect(screen.getByRole('link', { name: 'Categories' }).getAttribute('href')).toBe('/categories');
+    const feedLink = screen.getByRole('link', { name: 'Feed' });
+    const categoriesLink = screen.getByRole('link', { name: 'Categories' });
+    expect(feedLink.getAttribute('href')).toBe('/feed');
+    expect(categoriesLink.getAttribute('href')).toBe('/categories');
+    expect(feedLink.className).toContain('text-ink');
+    expect(feedLink.className).not.toContain('bg-brand-soft');
+    expect(feedLink.className).not.toContain('text-brand');
     fireEvent.keyDown(document.body, { key: '[' });
     expect(window.localStorage.getItem('publisense:nav-collapsed')).toBeNull();
   });

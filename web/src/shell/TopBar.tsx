@@ -14,8 +14,8 @@ import { routeComposerScope, useComposer } from './composer';
 
 const topNavLink = ({ isActive }: { isActive: boolean }) =>
   cx(
-    'inline-flex h-7 items-center rounded-md px-2 text-sm font-medium whitespace-nowrap no-underline transition-colors duration-120',
-    isActive ? 'bg-brand-soft font-semibold text-brand' : 'text-ink-secondary hover:bg-subtle hover:text-ink',
+    'inline-flex h-7 items-center rounded-md px-2 text-sm font-medium whitespace-nowrap no-underline transition-colors duration-120 hover:bg-subtle hover:text-ink',
+    isActive ? 'font-semibold text-ink' : 'text-ink-secondary',
   );
 
 /**
