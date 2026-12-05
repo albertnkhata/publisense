@@ -147,8 +147,7 @@
   --spacing-nav-height: calc(100dvh - 48px);
   --spacing-gutter: 40px;
   --spacing-row: 38px;
-  --spacing-content: 728px;
-  --spacing-content-wide: 736px; /* no-navrail reading column: 736 + gap-9 (48) + rail (352) = 1136px (max-w-landing) */
+  --spacing-content: 736px;
   --spacing-feed: 752px;       /* top-bar reading column: 752 + gap-10 (64) + rail (320) = 1136 inner inside max-w-landing */
   --spacing-hero: 890px;       /* signed-out landing hero headline measure */
   --spacing-hero-lede: 620px;  /* signed-out landing hero subhead measure */
@@ -158,8 +157,8 @@
   --spacing-rail: 352px;
   --spacing-rail-top: 68px;    /* TopBar (48px) + canvas top padding (pt-5 = 20px) so RightRail never jumps on scroll */
   --spacing-rail-gap: 40px;    /* fixed feed-to-rail gutter (clears PostCard's -mx-3 hover bleed by 28px) */
-  --spacing-wide: 1120px;      /* content (728) + rail-gap (40) + rail (352) so wide and feed+rail pages share identical grid edges */
-  --spacing-landing: 1136px;    /* no-navrail wide container width (736 + 48 + 352) */
+  --spacing-wide: 1128px;      /* content (736) + rail-gap (40) + rail (352) so wide and feed+rail pages share identical grid edges */
+  --spacing-landing: 1200px;    /* signed-out landing page max container width */
   --spacing-dialog: 440px;      /* not in §3: standard dialog width (mockup 400–460) */
   --spacing-dialog-lg: 600px;   /* not in §3: composer-size dialog (mockup 600) */
   --spacing-alert: 360px;      /* not in §3: small centred prompt over a dialog (Save post?) */
@@ -181,8 +180,8 @@
   --breakpoint-sm: 520px;
   --breakpoint-md: 720px;
   /* Collapse order as the window narrows (#206): the nav switches to drawer-only
-     first (below xl: 1440px, where 240 nav + 48 gutters + 728 content + 40 gap +
-     352 rail = 1408px), then the right rail hides (below lg: 1152px), and only
+     first (below xl: 1440px, where 240 nav + 48 gutters + 736 content + 40 gap +
+     352 rail = 1416px), then the right rail hides (below lg: 1152px), and only
      then does the feed column give up width. */
   --breakpoint-lg: 1152px;
   --breakpoint-xl: 1440px;
