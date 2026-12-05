@@ -24,7 +24,7 @@ export function PostPage() {
   if (!valid || (post.isSuccess && !post.data)) return <NotFoundPost />;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       {post.isPending ? (
         <Skeleton />
       ) : post.isError ? (
@@ -147,8 +147,8 @@ function Related({ post, viewerId }: { post: Post; viewerId: string | null }) {
   const items = related.data ?? [];
   if (!post.board || items.length === 0) return null;
   return (
-    <section aria-labelledby={`related-${post.id}`}>
-      <h2 id={`related-${post.id}`} className="mt-0 mb-2 pl-gutter text-xs font-semibold text-ink-muted uppercase">
+    <section aria-labelledby={`related-${post.id}`} className="mt-2 border-t border-line pt-6">
+      <h2 id={`related-${post.id}`} className="mt-0 mb-3 text-xs font-semibold text-ink-muted uppercase">
         More on {post.board.name}
       </h2>
       <ul className={FEED_LIST}>

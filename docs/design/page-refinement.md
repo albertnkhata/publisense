@@ -37,12 +37,12 @@ Pages in the same archetype share:
 
 ### Group 0: Signed-out Discovery Landing (Signed-out `/` Variant)
 * **Routes:** [`/`](../../web/src/pages/HomePage.tsx) renders [`LandingPage`](../../web/src/pages/LandingPage.tsx) when signed out (`?scope=following` redirects to `/feed?scope=following`).
-* **Layout:** Shares the unified `EXPLORE_PAGE` shell (`TopBar`, `NavRail`, mobile `TabBar`, `max-w-wide` 1088px, no `RightRail`) with [`LandingFooter`](../../web/src/pages/LandingPage.tsx) rendered by [`AppShell`](../../web/src/shell/AppShell.tsx) on all `!rail && !fill` app routes.
+* **Layout:** Uses `EXPLORE_PAGE` (`rail: false`, `width: 'wide'`, `max-w-wide` `1128px`) inside [`AppShell`](../../web/src/shell/AppShell.tsx). Signed-out visitors never mount [`NavRail`](../../web/src/shell/NavRail.tsx) on any route—[`TopBar`](../../web/src/shell/TopBar.tsx) omits the sidebar toggle and shows `Feed` and `Categories` links next to the brand mark, with [`LandingFooter`](../../web/src/pages/LandingPage.tsx) at the foot.
 * **Content Rhythm:** Hero (`Find any product. Shape what ships next.`, search trigger, `Share a post →`), shared discovery sections (`Trending`, `Popular posts` by status, `Recently added`, `Hubs`, `Categories`), plus the mid-page signed-out maker CTA (`Claim your product`).
 
 ### Group 1: Public Marketing, Informational & Legal (The "Site" Archetype)
 * **Routes:** [`/about`](../../web/src/pages/AboutPage.tsx), [`/terms`](../../web/src/pages/LegalPages.tsx), [`/privacy`](../../web/src/pages/LegalPages.tsx), [`/auth/reset`](../../web/src/pages/AuthResetPage.tsx), [`/unsubscribe`](../../web/src/pages/UnsubscribePage.tsx).
-* **Layout Handle:** `SITE_PAGE` (`chrome: 'site'`, `rail: false`, `width: 'narrow'`, centered `max-w-content` 728px column). Uses [`SiteHeader`](../../web/src/shell/SiteHeader.tsx) and [`SiteFooter`](../../web/src/shell/SiteHeader.tsx).
+* **Layout Handle:** `SITE_PAGE` (`chrome: 'site'`, `nav: false`, `rail: false`, `width: 'narrow'`, centered `max-w-content` `736px` column). Uses [`SiteHeader`](../../web/src/shell/SiteHeader.tsx) and [`SiteFooter`](../../web/src/shell/SiteHeader.tsx).
 * **UX/UI Refinement Goals:**
   - Establish a clean, readable typographic rhythm (line height, heading hierarchy, subheadings).
   - Explain public feedback boards and domain-verified creator claiming on `/about`.
@@ -52,7 +52,7 @@ Pages in the same archetype share:
 ### Group 2: Core Product & Community Discovery (The "Browsing" Archetype)
 * **Group 2A — Wide Discovery Directory (`EXPLORE_PAGE`):**
   - **Routes:** [`/`](../../web/src/pages/HomePage.tsx) (Home), [`/categories`](../../web/src/pages/CategoriesPage.tsx), [`/c/:category`](../../web/src/pages/CategoryPage.tsx).
-  - **Layout Handle:** `EXPLORE_PAGE` (`rail: false`, `width: 'wide'` 1088px). Uses the unified `TopBar` + `NavRail` + mobile `TabBar` + `LandingFooter` while dropping the right rail so the 3-column category and product grids share the same wide discovery column as Landing.
+  - **Layout Handle:** `EXPLORE_PAGE` (`rail: false`, `width: 'wide'`, `max-w-wide` `1128px`). Docks `NavRail` at `xl+` (`>= 1440px`) when signed in; drawer-only below `xl` (signed in) or absent (signed out), plus mobile `TabBar` and `LandingFooter`.
 * **Group 2B — Feed, Search & Scopes (Default `AppShell`):**
   - **Routes:**
     - Feed: [`/feed`](../../web/src/pages/FeedPage.tsx) (signed in, or `?scope=following`)
@@ -60,8 +60,7 @@ Pages in the same archetype share:
     - Board & Tabs: [`/b/:board`](../../web/src/pages/BoardPage.tsx) (Feedback, Roadmap, Changelog)
     - Company Hub: [`/h/:hub`](../../web/src/pages/HubPage.tsx) (aggregates product boards)
     - Thread permalink: [`/post/:id`](../../web/src/pages/PostPage.tsx)
-    - Fallback 404: `*` ([`NotFound`](../../web/src/pages/NotFound.tsx))
-  - **Layout Handle:** Default AppShell (`TopBar` + left `NavRail`, central column `max-w-content` 728px, and contextual `RightRail` with search well, board list, and claim CTA).
+  - **Layout Handle:** Default `AppShell` (`TopBar` + `max-w-content` `736px` + `40px` gap + `RightRail` `352px` = `1128px` + mobile `TabBar`). Docks `NavRail` at `xl+` (`>= 1440px`) when signed in; drawer-only below `xl` (signed in) or absent (signed out).
 * **UX/UI Refinement Goals:**
   - Visual hierarchy of cards ([`PostCard`](../../web/src/posts/PostCard.tsx), vote buttons, status pills, author bylines).
   - Clean transitions between board views (Feedback vs. Roadmap vs. Changelog).
@@ -70,14 +69,16 @@ Pages in the same archetype share:
 
 ### Group 3: Personal User Workspace (The "Account & Communications" Archetype)
 * **Routes:**
-  - Public Profile: [`/u/:handle`](../../web/src/pages/UserPage.tsx) (uses Default `AppShell` with `RightRail` alongside `NavRail` and `max-w-content`)
+  - Public Profile: [`/u/:handle`](../../web/src/pages/UserPage.tsx) (Default `AppShell` with `RightRail`)
   - Notifications: [`/notifications`](../../web/src/pages/NotificationsPage.tsx)
   - Direct Messages: [`/messages`](../../web/src/pages/MessagesPage.tsx) (`/messages/to/:handle`, `/messages/:id`)
   - Settings: [`/settings`](../../web/src/pages/SettingsPage.tsx) (profile, email, notifications, export/delete)
+  - Fallback 404: `*` ([`NotFound`](../../web/src/pages/NotFound.tsx))
 * **Layout Handle:**
   - Default `AppShell` for Public Profile (`/u/:handle`).
-  - `NO_RAIL_NARROW` (`rail: false`, `width: 'narrow'` 728px, with `TopBar`, `NavRail`, and `LandingFooter`) for Settings and Notifications.
-  - `MESSAGES_PAGE` (`rail: false`, `width: 'wide'`, `fill: true`, with `TopBar` and `NavRail`, no footer) for DMs (full-height split pane with sticky composer).
+  - `NO_RAIL_NARROW` (`rail: false`, `width: 'narrow'`, `736px`, docks `NavRail` at `xl+` when signed in, `LandingFooter`) for Notifications.
+  - `MESSAGES_PAGE` (`rail: false`, `width: 'wide'`, `fill: true`, docks `NavRail` at `xl+` when signed in, no footer) for DMs (full-height split pane with sticky composer).
+  - `FOCUSED_PAGE` (`nav: false`, `rail: false`, `width: 'narrow'`, `736px`, drawer-only `NavRail` when signed in, `LandingFooter`) for Settings and 404.
 * **UX/UI Refinement Goals:**
   - Clear distinction between viewing one's own profile vs. another user's profile.
   - Grouped setting sections with clear save indicators and destructive action confirmations.
@@ -89,7 +90,7 @@ Pages in the same archetype share:
   - Board Manage: [`/b/:board/manage`](../../web/src/manage/ManagePage.tsx)
   - Hub Manage: [`/h/:hub/manage`](../../web/src/manage/ManagePage.tsx)
   - Overlays: Claim Dialog (DNS TXT / work email verification), Add Product Dialog.
-* **Layout Handle:** `MANAGE_PAGE` (`rail: false`, `width: 'wide'` 1088px, with `TopBar`, `NavRail`, and `LandingFooter`).
+* **Layout Handle:** `MANAGE_PAGE` (`nav: false`, `rail: false`, `width: 'wide'`, `1128px`, drawer-only `NavRail` when signed in, with `TopBar` and `LandingFooter`).
 * **UX/UI Refinement Goals:**
   - Stepper clarity for DNS and domain verification (copy button, polling feedback, troubleshooting hints).
   - Team member table ergonomics (roles, invite inputs, ownership transfer safety).
@@ -97,7 +98,7 @@ Pages in the same archetype share:
 
 ### Group 5: Platform Governance (The "Staff Admin" Archetype)
 * **Routes:** [`/admin`](../../web/src/pages/AdminPages.tsx) (overview, products queue, companies queue, reports queue, disputes queue, staff team).
-* **Layout Handle:** `STAFF_PAGE` (`rail: false`, `width: 'wide'` 1088px, with `TopBar`, `NavRail`, and `LandingFooter`; `topBar: false` is retained on the handle for compatibility while the unified shell keeps `TopBar` across app routes).
+* **Layout Handle:** `STAFF_PAGE` (`rail: false`, `width: 'wide'`, `1128px`, docks `NavRail` with `AdminSections` at `xl+`, with `TopBar` and `LandingFooter`).
 * **UX/UI Refinement Goals:**
   - Rapid triage: high information density, clear queue counters, instant review actions.
   - Mandatory reasoning prompts on rejections and report dismissals.

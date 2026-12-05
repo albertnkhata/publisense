@@ -117,8 +117,8 @@ export function ReplySection({ post }: { post: Post }) {
 
   return (
     <section id="replies" aria-label="Replies" className="scroll-mt-6">
-      <div className="flex items-center justify-between gap-3 pl-gutter">
-        <h2 className="m-0 text-sm font-semibold text-ink-muted uppercase">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="m-0 text-xs font-semibold text-ink-muted uppercase">
           Replies
         </h2>
         <Menu
@@ -146,7 +146,7 @@ export function ReplySection({ post }: { post: Post }) {
       </div>
 
       {closed || focused ? null : (
-        <div className="mt-3">
+        <div className="mt-4">
           <ReplyComposer post={post} parentId={null} />
         </div>
       )}
@@ -172,26 +172,26 @@ export function ReplySection({ post }: { post: Post }) {
       ) : null}
 
       {replies.isPending ? (
-        <div role="status" aria-label="Loading replies" className="mt-4 flex flex-col gap-3 pl-gutter">
+        <div role="status" aria-label="Loading replies" className="mt-4 flex flex-col gap-3">
           <SkeletonBlock className="h-3 w-1/3" />
           <SkeletonBlock className="h-3 w-3/4" />
           <SkeletonBlock className="h-3 w-1/2" />
         </div>
       ) : replies.isError ? (
-        <div className="mt-4 flex items-center gap-3 pl-gutter text-sm text-ink-muted">
+        <div className="mt-4 flex items-center gap-3 text-sm text-ink-muted">
           <span>We couldn’t load the replies.</span>
           <Button variant="secondary" size="sm" onClick={() => void replies.refetch()}>
             Try again
           </Button>
         </div>
       ) : shown.length === 0 ? (
-        <p className="mt-4 mb-1 pl-gutter text-sm text-ink-muted">
+        <p className="mt-4 mb-1 text-sm text-ink-muted">
           {focusId ? 'This reply isn’t here any more.' : 'No replies yet. Add what you know, a workaround or a +1 with your use case.'}
         </p>
       ) : (
-        <ul className="m-0 mt-2 flex list-none flex-col p-0">
+        <ul className="m-0 mt-3 flex list-none flex-col p-0">
           {shown.map((t) => (
-            <li key={t.reply.id} className="border-t border-line py-4 first:border-t-0">
+            <li key={t.reply.id} className="border-t border-line py-5 first:border-t-0">
               <ThreadNode post={post} node={t} depth={0} highlight={highlight} teamStatus={team.isSuccess ? Boolean(team.data) : undefined} isStaff={Boolean(staff.data)} />
             </li>
           ))}

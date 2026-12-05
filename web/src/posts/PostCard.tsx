@@ -45,7 +45,7 @@ export function PostCard({ post, variant = 'feed', onDeleted, hideBoard = false,
     void navigate(href);
   };
 
-  const titleClass = cx('m-0 font-semibold text-ink wrap-break-word', page ? 'text-xl font-bold' : 'text-md');
+  const titleClass = cx('m-0 font-semibold text-ink wrap-break-word', page ? 'text-2xl font-bold' : 'text-md');
 
   return (
     <article
@@ -55,18 +55,17 @@ export function PostCard({ post, variant = 'feed', onDeleted, hideBoard = false,
         // Borderless (#205): in a feed the list draws a hairline between posts (FEED_LIST);
         // on its own page a hairline under the post separates it from what follows.
         // Feed cards reserve an avatar gutter; the page variant keeps the post text flush with its icon.
-        'pt-4 pb-5',
-        page ? 'border-b border-line' : 'group -mx-3 cursor-pointer rounded-md px-3 transition-colors duration-120 hover:bg-subtle/35',
+        page ? 'border-b border-line pb-6' : 'group -mx-3 cursor-pointer rounded-md px-3 pt-4 pb-5 transition-colors duration-120 hover:bg-subtle/35',
       )}
     >
       <div className={cx('relative min-w-0', !page && 'pl-gutter')}>
         <PostHead post={post} hideBoard={hideBoard} page={page} boardDetail={boardDetail} />
-        <div className="absolute -top-1 -right-2">
+        <div className={cx('absolute -right-2', page ? 'top-1' : '-top-1')}>
           <PostMenu post={post} {...(onDeleted ? { onDeleted } : {})} />
         </div>
 
         {page ? (
-          <h1 id={`post-title-${post.id}`} className={cx(titleClass, 'mt-2')}>
+          <h1 id={`post-title-${post.id}`} className={cx(titleClass, 'mt-4')}>
             {post.title}
           </h1>
         ) : (
@@ -78,7 +77,7 @@ export function PostCard({ post, variant = 'feed', onDeleted, hideBoard = false,
         )}
 
         {post.body ? (
-          <p className={cx('mt-1 mb-0 text-base text-ink-secondary wrap-break-word', page ? 'whitespace-pre-line' : 'line-clamp-3')}>
+          <p className={cx('mb-0 text-ink-secondary wrap-break-word', page ? 'mt-3 text-md whitespace-pre-line' : 'mt-1 line-clamp-3 text-base')}>
             {post.body}
           </p>
         ) : null}
@@ -284,17 +283,17 @@ function PagePostHead({ post, boardDetail }: { post: Post; boardDetail: BoardWit
   const row = 'flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-muted';
 
   return (
-    <div className="flex min-w-0 flex-wrap items-start gap-3 pr-8">
-      <BoardAvatar name={boardName} color={board?.color} logoSrc={boardLogoSrc(board)} size="md" decorative />
+    <div className="flex min-w-0 flex-wrap items-center gap-3 pr-8">
+      <BoardAvatar name={boardName} color={board?.color} logoSrc={boardLogoSrc(board)} size="lg" decorative />
       <div className="min-w-0 flex-1">
         <div className={cx(row, 'min-h-4')}>
           <span className="inline-flex min-w-0 items-center gap-1">
             {board ? (
-              <Link to={`/b/${board.slug}`} className={cx(linkClass, 'font-semibold text-ink')}>
+              <Link to={`/b/${board.slug}`} className={cx(linkClass, 'text-md font-semibold text-ink')}>
                 {boardName}
               </Link>
             ) : (
-              <span className="font-semibold text-ink">{boardName}</span>
+              <span className="text-md font-semibold text-ink">{boardName}</span>
             )}
             {verified ? <VerifiedBadge size="sm" /> : null}
           </span>
@@ -305,8 +304,8 @@ function PagePostHead({ post, boardDetail }: { post: Post; boardDetail: BoardWit
           {platform}
           {time}
           {edited}
+          {credit ? <Dot>{credit}</Dot> : null}
         </div>
-        {credit ? <div className={cx(row, 'mt-1')}>{credit}</div> : null}
       </div>
       {canFollowBoard && board ? <FollowScopeButton target="board" id={board.id} name={board.name} size="sm" showName className="shrink-0" /> : null}
     </div>
@@ -354,7 +353,7 @@ function PostFooter({ post, page }: { post: Post; page: boolean }) {
   const { toast } = useToast();
   const replies = `${post.reply_count} ${post.reply_count === 1 ? 'reply' : 'replies'}`;
   return (
-    <div className={cx('flex flex-wrap items-center gap-1', page ? 'mt-3' : '-ml-2 mt-2')}>
+    <div className={cx('-ml-2 flex flex-wrap items-center', page ? 'mt-4 gap-2' : 'mt-2 gap-1')}>
       <VoteButton post={post} />
       <Link to={page ? '#replies' : `/post/${post.id}#replies`} className={actClass} aria-label={replies} title="Replies">
         <Icon name="reply" size={16} strokeWidth={1.8} />

@@ -10,6 +10,7 @@ import { OnboardingDialog } from './OnboardingDialog';
 import { PwaWatcher } from './PwaWatcher';
 import { useTheme } from '../lib/ThemeProvider';
 import { useShortcut } from '../lib/useShortcut';
+import { useViewer } from '../lib/viewer';
 import { ClaimProvider } from '../claim/ClaimDialog';
 import { LandingFooter } from '../pages/LandingPage';
 import { ComposerProvider } from './composer';
@@ -22,22 +23,25 @@ import { TopBar } from './TopBar';
 import { useShellLayout } from './layout';
 
 /**
- * AppShell (FOUNDATION §5): TopBar · NavRail · content ·
+ * AppShell (FOUNDATION §5): TopBar · optional NavRail · content ·
  * RightRail (above lg) · TabBar (sm).
  *
- * A route can drop the right rail with `handle: { rail: false }` (see
- * shell/layout.ts). Without it the column is `max-w-wide` or, with
- * `width: 'narrow'`, stays `max-w-content` and centres. Terms · Privacy live
- * at the foot of the right rail (TabBar sheet at sm, and the UserMenu).
- * `chrome: 'site'` (the legal pages) swaps all of that for a website header
- * and footer around the reading column.
+ * A route configures its shell via `handle` (see shell/layout.ts):
+ * - `nav` (default true) docks the left NavRail at xl+ when signed in; below xl
+ *   or on `nav: false` routes it stays closed (drawer-only). Signed-out visitors
+ *   never mount NavRail.
+ * - `rail: false` drops the right rail; column is `max-w-wide` or `max-w-content`.
+ * - `fill: true` creates a one-screen-tall edge-to-edge workspace (Messages).
+ * - `chrome: 'site'` swaps app chrome for SiteHeader and SiteFooter.
  */
 export function AppShell() {
   const { toggle } = useTheme();
   const onTheme = useCallback(() => toggle(), [toggle]);
   useShortcut('d', onTheme, { ctrl: true });
   const { pathname } = useLocation();
-  const { rail, width, chrome, fill } = useShellLayout();
+  const { viewer } = useViewer();
+  const { nav, rail, width, chrome, fill } = useShellLayout();
+  const signedIn = Boolean(viewer);
 
   useEffect(() => {
     // Board pages (/b/:slug) log their own page_view with boardId once the board loads;
@@ -75,9 +79,9 @@ export function AppShell() {
         </div>
       ) : (
         <div className={cx('flex flex-col bg-page text-ink', fill ? 'h-dvh overflow-hidden' : 'min-h-dvh')}>
-          <TopBar />
+          <TopBar showNavToggle={signedIn} drawerOnly={!nav} />
           <div className={cx('flex min-w-0 flex-1', fill && 'min-h-0')}>
-            <NavRail />
+            {signedIn ? <NavRail drawerOnly={!nav} /> : null}
             <div className={cx('flex min-w-0 flex-1 flex-col', fill && 'min-h-0')}>
               <div
                 className={cx(
