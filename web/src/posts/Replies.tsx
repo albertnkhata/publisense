@@ -146,7 +146,7 @@ export function ReplySection({ post }: { post: Post }) {
       </div>
 
       {closed || focused ? null : (
-        <div className="mt-3">
+        <div className="mt-4">
           <ReplyComposer post={post} parentId={null} />
         </div>
       )}
@@ -189,9 +189,9 @@ export function ReplySection({ post }: { post: Post }) {
           {focusId ? 'This reply isn’t here any more.' : 'No replies yet. Add what you know, a workaround or a +1 with your use case.'}
         </p>
       ) : (
-        <ul className="m-0 mt-2 flex list-none flex-col p-0">
+        <ul className="m-0 mt-3 flex list-none flex-col p-0">
           {shown.map((t) => (
-            <li key={t.reply.id} className="border-t border-line py-4 first:border-t-0">
+            <li key={t.reply.id} className="border-t border-line py-5 first:border-t-0">
               <ThreadNode post={post} node={t} depth={0} highlight={highlight} teamStatus={team.isSuccess ? Boolean(team.data) : undefined} isStaff={Boolean(staff.data)} />
             </li>
           ))}

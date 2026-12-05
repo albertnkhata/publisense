@@ -148,6 +148,7 @@
   --spacing-gutter: 40px;
   --spacing-row: 38px;
   --spacing-content: 728px;
+  --spacing-content-wide: 832px; /* no-navrail reading column: 832 + gap-9 (48) + rail (320) = 1200px (max-w-landing) */
   --spacing-feed: 752px;       /* top-bar reading column: 752 + gap-10 (64) + rail (320) = 1136 inner inside max-w-landing */
   --spacing-hero: 890px;       /* signed-out landing hero headline measure */
   --spacing-hero-lede: 620px;  /* signed-out landing hero subhead measure */
@@ -158,7 +159,7 @@
   --spacing-rail-top: 68px;    /* TopBar (48px) + canvas top padding (pt-5 = 20px) so RightRail never jumps on scroll */
   --spacing-rail-gap: 40px;    /* fixed feed-to-rail gutter (clears PostCard's -mx-3 hover bleed by 28px) */
   --spacing-wide: 1088px;      /* content (728) + rail-gap (40) + rail (320) so wide and feed+rail pages share identical grid edges */
-  --spacing-landing: 1200px;    /* signed-out landing page max container width */
+  --spacing-landing: 1200px;    /* no-navrail wide container width (832 + 48 + 320) */
   --spacing-dialog: 440px;      /* not in §3: standard dialog width (mockup 400–460) */
   --spacing-dialog-lg: 600px;   /* not in §3: composer-size dialog (mockup 600) */
   --spacing-alert: 360px;      /* not in §3: small centred prompt over a dialog (Save post?) */

@@ -17,7 +17,7 @@ export function StatusTimeline({ post, events }: { post: Post; events: StatusEve
   ];
   const last = steps.length - 1;
   return (
-    <section aria-labelledby={`status-${post.id}`} className="border-b border-line pb-4">
+    <section aria-labelledby={`status-${post.id}`} className="border-b border-line pb-5">
       <h2 id={`status-${post.id}`} className="mt-0 mb-3 text-xs font-semibold text-ink-muted uppercase">
         Status
       </h2>
