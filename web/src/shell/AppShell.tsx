@@ -114,7 +114,7 @@ export function AppShell() {
                 >
                   <Outlet />
                 </main>
-                {rail ? <RightRail /> : null}
+                {rail ? <RightRail wide={!dockedNav} /> : null}
               </div>
               {!rail && !fill ? (
                 <div className="mt-auto max-sm:pb-tabbar">
