@@ -198,7 +198,7 @@ describe('post page', () => {
     expect(timeline.textContent).not.toContain('Cursor team');
     expect(timeline.className).not.toMatch(/rounded-md|bg-card/);
     expect(timeline.className).toContain('border-b');
-    expect(within(timeline).getByRole('heading', { name: 'Status' }).className).toContain('pl-gutter');
+    expect(within(timeline).getByRole('heading', { name: 'Status' }).className).not.toContain('pl-gutter');
 
     const replies = screen.getByRole('region', { name: 'Replies' });
     const items = await within(replies).findAllByRole('article');
@@ -284,7 +284,7 @@ describe('replies', () => {
     const heading = within(section).getByRole('heading', { name: 'Replies' });
     const composer = await within(section).findByRole('textbox', { name: 'Add a reply' });
     const replyBody = await within(section).findByText('A reply with its rail');
-    expect(heading.parentElement?.className).toContain('pl-gutter');
+    expect(heading.parentElement?.className).not.toContain('pl-gutter');
     expect(composer.closest('.relative.pl-gutter')).not.toBeNull();
     expect(replyBody.closest('article')?.className).toContain('pl-gutter');
     expect(section.className).not.toMatch(/rounded-md|border|bg-card/);

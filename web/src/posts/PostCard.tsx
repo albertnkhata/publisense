@@ -45,7 +45,7 @@ export function PostCard({ post, variant = 'feed', onDeleted, hideBoard = false,
     void navigate(href);
   };
 
-  const titleClass = cx('m-0 font-semibold text-ink wrap-break-word', page ? 'text-xl font-bold' : 'text-md');
+  const titleClass = cx('m-0 font-semibold text-ink wrap-break-word', page ? 'text-2xl font-bold' : 'text-md');
 
   return (
     <article
@@ -55,8 +55,8 @@ export function PostCard({ post, variant = 'feed', onDeleted, hideBoard = false,
         // Borderless (#205): in a feed the list draws a hairline between posts (FEED_LIST);
         // on its own page a hairline under the post separates it from what follows.
         // Feed cards reserve an avatar gutter; the page variant keeps the post text flush with its icon.
-        'pt-4 pb-5',
-        page ? 'border-b border-line' : 'group -mx-3 cursor-pointer rounded-md px-3 transition-colors duration-120 hover:bg-subtle/35',
+        'pb-5',
+        page ? 'border-b border-line' : 'group -mx-3 cursor-pointer rounded-md px-3 pt-4 transition-colors duration-120 hover:bg-subtle/35',
       )}
     >
       <div className={cx('relative min-w-0', !page && 'pl-gutter')}>
@@ -66,7 +66,7 @@ export function PostCard({ post, variant = 'feed', onDeleted, hideBoard = false,
         </div>
 
         {page ? (
-          <h1 id={`post-title-${post.id}`} className={cx(titleClass, 'mt-2')}>
+          <h1 id={`post-title-${post.id}`} className={cx(titleClass, 'mt-4')}>
             {post.title}
           </h1>
         ) : (
@@ -78,7 +78,7 @@ export function PostCard({ post, variant = 'feed', onDeleted, hideBoard = false,
         )}
 
         {post.body ? (
-          <p className={cx('mt-1 mb-0 text-base text-ink-secondary wrap-break-word', page ? 'whitespace-pre-line' : 'line-clamp-3')}>
+          <p className={cx('mb-0 text-base text-ink-secondary wrap-break-word', page ? 'mt-2 whitespace-pre-line' : 'mt-1 line-clamp-3')}>
             {post.body}
           </p>
         ) : null}
@@ -354,7 +354,7 @@ function PostFooter({ post, page }: { post: Post; page: boolean }) {
   const { toast } = useToast();
   const replies = `${post.reply_count} ${post.reply_count === 1 ? 'reply' : 'replies'}`;
   return (
-    <div className={cx('flex flex-wrap items-center gap-1', page ? 'mt-3' : '-ml-2 mt-2')}>
+    <div className={cx('-ml-2 flex flex-wrap items-center gap-1', page ? 'mt-4' : 'mt-2')}>
       <VoteButton post={post} />
       <Link to={page ? '#replies' : `/post/${post.id}#replies`} className={actClass} aria-label={replies} title="Replies">
         <Icon name="reply" size={16} strokeWidth={1.8} />
