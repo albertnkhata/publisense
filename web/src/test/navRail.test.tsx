@@ -122,7 +122,11 @@ describe('NavRail links and layout', () => {
       </ComposerProvider>,
       { viewer: TEST_VIEWER, path: '/categories' },
     );
-    expect(screen.getByRole('link', { name: 'Categories' }).className).toContain('text-brand');
+    const categoriesLink = screen.getByRole('link', { name: 'Categories' });
+    expect(categoriesLink.className).toContain('bg-subtle');
+    expect(categoriesLink.className).toContain('text-ink');
+    expect(categoriesLink.className).not.toContain('bg-brand-soft');
+    expect(categoriesLink.className).not.toContain('text-brand');
     unmount();
 
     renderWith(
@@ -131,7 +135,9 @@ describe('NavRail links and layout', () => {
       </ComposerProvider>,
       { viewer: TEST_VIEWER, path: '/c/code' },
     );
-    expect(screen.getByRole('link', { name: 'Categories' }).className).toContain('text-brand');
+    const categoryRouteLink = screen.getByRole('link', { name: 'Categories' });
+    expect(categoryRouteLink.className).toContain('bg-subtle');
+    expect(categoryRouteLink.className).toContain('text-ink');
   });
 
   it('shows Your products when signed in and following, and hides it when collapsed', () => {

@@ -178,7 +178,7 @@ function FollowedProducts({ viewerId, collapsed }: { viewerId: string; collapsed
             className={({ isActive }) =>
               cx(
                 'relative flex h-row w-full items-center overflow-hidden rounded-md text-sm font-medium whitespace-nowrap no-underline transition-colors duration-120',
-                isActive ? 'bg-brand-soft font-semibold text-brand' : 'text-ink-secondary hover:bg-subtle hover:text-ink',
+                isActive ? 'bg-subtle font-semibold text-ink' : 'text-ink-secondary hover:bg-subtle hover:text-ink',
               )
             }
           >
@@ -272,7 +272,7 @@ function NavRow({
           return cx(
             'relative flex h-row w-full items-center overflow-hidden rounded-md text-sm font-medium whitespace-nowrap no-underline transition-colors duration-120',
             isRowActive
-              ? 'bg-brand-soft font-semibold text-brand'
+              ? 'bg-subtle font-semibold text-ink'
               : muted
                 ? 'text-ink-muted hover:bg-subtle hover:text-ink'
                 : 'text-ink-secondary hover:bg-subtle hover:text-ink',
