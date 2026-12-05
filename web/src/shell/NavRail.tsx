@@ -5,7 +5,6 @@ import {
   isLive,
   isProductFamily,
   logoSrc,
-  summarizeCategories,
   useBoards,
   useFollowedScopes,
   useHubs,
@@ -13,7 +12,6 @@ import {
   type Board,
   type Hub,
 } from '../api';
-import { CATEGORY_ICON } from '../boards/categoryIcon';
 import { cx } from '../lib/cx';
 import { MQ, useMediaQuery } from '../lib/useMediaQuery';
 import { useViewer } from '../lib/viewer';
@@ -21,7 +19,6 @@ import { BoardAvatar, HubAvatar, Icon, Tooltip, type IconName } from '../ui';
 
 const NAV_KEY = 'publisense:nav-collapsed';
 const FOLLOWED_RAIL_LIMIT = 8;
-const TOPIC_RAIL_LIMIT = 6;
 const navListeners = new Set<() => void>();
 let drawerOpenState = false;
 
@@ -88,6 +85,7 @@ export function NavRail({ drawerOnly = false }: { drawerOnly?: boolean } = {}) {
   const { viewer } = useViewer();
   const { collapsed, isDrawerMode, overlay, closeOverlay } = useNavCollapsed(drawerOnly);
   const staff = useIsPlatformAdmin(viewer?.id ?? null).data ?? false;
+  const isCategories = pathname === '/categories' || pathname.startsWith('/c/');
 
   // Close the overlay drawer whenever the user navigates or presses Escape.
   useEffect(() => {
@@ -130,11 +128,10 @@ export function NavRail({ drawerOnly = false }: { drawerOnly?: boolean } = {}) {
           <nav aria-label="Primary" className="mb-3 flex flex-col gap-1">
             <NavRow to="/" icon="home" label="Home" collapsed={collapsed} end />
             <NavRow to="/feed" icon="feed" label="Feed" collapsed={collapsed} />
+            <NavRow to="/categories" icon="hub" label="Categories" collapsed={collapsed} active={isCategories} />
           </nav>
 
           {viewer ? <FollowedProducts viewerId={viewer.id} collapsed={collapsed} /> : null}
-
-          <RailCategories collapsed={collapsed} />
 
           {staff ? <AdminSections collapsed={collapsed} /> : null}
         </div>
@@ -201,50 +198,6 @@ function FollowedProducts({ viewerId, collapsed }: { viewerId: string; collapsed
           </NavLink>
         );
       })}
-    </nav>
-  );
-}
-
-/** Populated categories as direct jumps in the expanded rail (never duplicates RightRail's Trending products). */
-function RailCategories({ collapsed }: { collapsed: boolean }) {
-  const boards = useBoards();
-  const categories = useMemo(() => summarizeCategories(boards.data ?? []).slice(0, TOPIC_RAIL_LIMIT), [boards.data]);
-
-  if (collapsed || categories.length === 0) return null;
-
-  return (
-    <nav aria-label="Categories" className="mb-3 flex flex-col gap-1 border-t border-line pt-3">
-      <div className="flex items-center justify-between px-3 pb-1">
-        <span className="text-xs font-semibold text-ink-muted uppercase">Categories</span>
-        <NavLink
-          to="/categories"
-          className={({ isActive }) =>
-            cx(
-              'text-xs font-semibold no-underline transition-colors duration-120',
-              isActive ? 'text-brand' : 'text-ink-muted hover:text-ink',
-            )
-          }
-        >
-          All
-        </NavLink>
-      </div>
-      {categories.map((c) => (
-        <NavLink
-          key={c.category}
-          to={`/c/${c.category}`}
-          className={({ isActive }) =>
-            cx(
-              'relative flex h-8 w-full items-center overflow-hidden rounded-md pr-3 text-sm font-medium whitespace-nowrap no-underline transition-colors duration-120',
-              isActive ? 'bg-brand-soft font-semibold text-brand' : 'text-ink-secondary hover:bg-subtle hover:text-ink',
-            )
-          }
-        >
-          <span className="grid h-8 w-gutter shrink-0 place-items-center">
-            <Icon name={CATEGORY_ICON[c.category]} size={16} strokeWidth={1.75} />
-          </span>
-          <span className="min-w-0 flex-1 truncate">{c.label}</span>
-        </NavLink>
-      ))}
     </nav>
   );
 }

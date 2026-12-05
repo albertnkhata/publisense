@@ -37,7 +37,7 @@ function tabOrder(root: HTMLElement): string[] {
 }
 
 describe('NavRail keyboard order and TopBar toggle (#141)', () => {
-  it('orders Home and Feed in NavRail and toggles collapse from TopBar', () => {
+  it('orders Home, Feed and Categories in NavRail and toggles collapse from TopBar', () => {
     renderWith(
       <ComposerProvider>
         <TopBar />
@@ -47,7 +47,7 @@ describe('NavRail keyboard order and TopBar toggle (#141)', () => {
     );
     const rail = screen.getByRole('complementary', { name: 'Main navigation' });
     const order = tabOrder(rail);
-    expect(order.slice(0, 2)).toEqual(['Home', 'Feed']);
+    expect(order.slice(0, 3)).toEqual(['Home', 'Feed', 'Categories']);
     const btn = screen.getByRole('button', { name: 'Collapse sidebar' });
     expect(btn.getAttribute('aria-keyshortcuts')).toBe('[');
     expect(btn.className).toContain('focus-visible:opacity-100');
@@ -99,6 +99,8 @@ describe('NavRail links and layout', () => {
     );
     expect(screen.getByRole('link', { name: 'Home' }).getAttribute('href')).toBe('/');
     expect(screen.getByRole('link', { name: 'Feed' }).getAttribute('href')).toBe('/feed');
+    expect(screen.getByRole('link', { name: 'Categories' }).getAttribute('href')).toBe('/categories');
+    expect(screen.queryByRole('navigation', { name: 'Categories' })).toBeNull();
     unmount();
 
     renderWith(
@@ -109,33 +111,30 @@ describe('NavRail links and layout', () => {
     );
     expect(screen.getByRole('link', { name: 'Home' }).getAttribute('href')).toBe('/');
     expect(screen.getByRole('link', { name: 'Feed' }).className).toContain('text-ink-secondary');
+    expect(screen.getByRole('link', { name: 'Categories' }).getAttribute('href')).toBe('/categories');
     expect(screen.queryByRole('navigation', { name: 'Legal links' })).toBeNull();
   });
 
-  it('shows populated Categories only when expanded, and hides them when collapsed', () => {
-    boardsState.followed = new Set();
-    renderWith(
+  it('marks Categories active on /categories and /c/:category routes', () => {
+    const { unmount } = renderWith(
       <ComposerProvider>
-        <TopBar />
         <NavRail />
       </ComposerProvider>,
-      { viewer: null },
+      { viewer: TEST_VIEWER, path: '/categories' },
     );
-    const categoriesNav = screen.getByRole('navigation', { name: 'Categories' });
-    expect(within(categoriesNav).getByRole('link', { name: 'All' }).getAttribute('href')).toBe('/categories');
-    const codeLink = within(categoriesNav).getByRole('link', { name: 'Code editors' });
-    expect(codeLink.getAttribute('href')).toBe('/c/code');
-    expect(codeLink.querySelector('svg')).not.toBeNull();
-    expect(screen.queryByRole('navigation', { name: 'Your products' })).toBeNull();
-    expect(screen.queryByRole('navigation', { name: 'Popular products' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Categories' }).className).toContain('text-brand');
+    unmount();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
-    expect(screen.queryByRole('navigation', { name: 'Categories' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Expand sidebar' }));
-    expect(screen.getByRole('navigation', { name: 'Categories' })).toBeTruthy();
+    renderWith(
+      <ComposerProvider>
+        <NavRail />
+      </ComposerProvider>,
+      { viewer: TEST_VIEWER, path: '/c/code' },
+    );
+    expect(screen.getByRole('link', { name: 'Categories' }).className).toContain('text-brand');
   });
 
-  it('shows Your products alongside Categories when signed in and following, and hides both when collapsed', () => {
+  it('shows Your products when signed in and following, and hides it when collapsed', () => {
     boardsState.followed = new Set([followKey('board', CURSOR.id), followKey('hub', FIGMA_HUB.id)]);
     renderWith(
       <ComposerProvider>
@@ -147,14 +146,14 @@ describe('NavRail links and layout', () => {
     const nav = screen.getByRole('navigation', { name: 'Your products' });
     expect(within(nav).getByRole('link', { name: 'Cursor' }).getAttribute('href')).toBe('/b/cursor');
     expect(within(nav).getByRole('link', { name: 'Figma hub' }).getAttribute('href')).toBe('/h/figma');
-    expect(screen.getByRole('navigation', { name: 'Categories' })).toBeTruthy();
+    expect(screen.queryByRole('navigation', { name: 'Categories' })).toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'Popular products' })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
     expect(screen.queryByRole('navigation', { name: 'Your products' })).toBeNull();
-    expect(screen.queryByRole('navigation', { name: 'Categories' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Categories' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Expand sidebar' }));
     expect(screen.getByRole('navigation', { name: 'Your products' })).toBeTruthy();
-    expect(screen.getByRole('navigation', { name: 'Categories' })).toBeTruthy();
     boardsState.followed = new Set();
   });
 
@@ -180,7 +179,7 @@ describe('NavRail links and layout', () => {
       const rail = screen.getByRole('complementary', { name: 'Main navigation' });
       expect(rail.getAttribute('data-collapsed')).toBeNull();
       expect(rail.getAttribute('data-overlay')).toBe('true');
-      expect(screen.getByRole('navigation', { name: 'Categories' })).toBeTruthy();
+      expect(within(rail).getByRole('link', { name: 'Categories' }).getAttribute('href')).toBe('/categories');
 
       fireEvent.keyDown(window, { key: 'Escape' });
       expect(screen.queryByRole('complementary', { name: 'Main navigation' })).toBeNull();
