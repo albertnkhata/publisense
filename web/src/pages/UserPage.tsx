@@ -130,16 +130,9 @@ function Profile({ person }: { person: PublicProfile }) {
           <div className="flex flex-wrap items-center gap-4 max-md:gap-3">
             <UserAvatar src={avatarSrc(person)} size="2xl" />
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 id="page-title" className="m-0 text-2xl font-bold text-ink wrap-break-word">
-                  {person.name || `@${person.handle}`}
-                </h1>
-                {self ? (
-                  <span className="inline-flex h-5 items-center rounded-pill border border-line bg-subtle px-2 text-xs font-medium text-ink-muted">
-                    Your profile
-                  </span>
-                ) : null}
-              </div>
+              <h1 id="page-title" className="m-0 text-2xl font-bold text-ink wrap-break-word">
+                {person.name || `@${person.handle}`}
+              </h1>
               <p className="m-0 text-base text-ink-muted">@{person.handle}</p>
             </div>
             <ProfileActions person={person} self={self} />

@@ -233,11 +233,11 @@ describe('user page', () => {
     expect(await screen.findByText('No one goes by that name')).toBeTruthy();
   });
 
-  it('shows Your profile pill, Account settings menu link, and Explore products CTA on empty self posts', async () => {
+  it('omits Your profile badge and shows Account settings menu link and Browse products CTA on empty self posts', async () => {
     posts.fetchUserPosts.mockResolvedValue({ items: [], next: null });
     renderAt(`/u/${ME.handle}`);
-    expect(await screen.findByText('Your profile')).toBeTruthy();
     expect(await screen.findByText('You haven’t posted yet.')).toBeTruthy();
+    expect(screen.queryByText('Your profile')).toBeNull();
     expect(screen.getByRole('link', { name: 'Browse products' }).getAttribute('href')).toBe('/');
     fireEvent.click(screen.getByRole('button', { name: 'Profile options' }));
     const settingsItem = await within(await screen.findByRole('menu')).findByRole('menuitem', { name: /Account settings/ });
