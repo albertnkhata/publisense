@@ -103,6 +103,10 @@
       "destination": "/about.html"
     },
     {
+      "source": "/teams",
+      "destination": "/teams.html"
+    },
+    {
       "source": "/privacy",
       "destination": "/app.html"
     },

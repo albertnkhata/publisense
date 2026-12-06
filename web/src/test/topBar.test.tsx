@@ -94,7 +94,7 @@ describe('TopBar', () => {
     expect(await within(composer).findByText('Cursor')).toBeTruthy();
   });
 
-  it('omits duplicate SearchWell on signed-in / and /search', () => {
+  it('omits duplicate SearchWell on signed-in /, /search, and /teams, while linking For teams', () => {
     const { unmount } = renderWith(
       <ComposerProvider>
         <TopBar />
@@ -102,13 +102,23 @@ describe('TopBar', () => {
       { viewer: TEST_VIEWER, path: '/' },
     );
     expect(screen.queryByRole('button', { name: 'Search products, posts, hubs' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'For teams' }).getAttribute('href')).toBe('/teams');
     unmount();
+
+    const searchView = renderWith(
+      <ComposerProvider>
+        <TopBar />
+      </ComposerProvider>,
+      { viewer: TEST_VIEWER, path: '/search' },
+    );
+    expect(screen.queryByRole('button', { name: 'Search products, posts, hubs' })).toBeNull();
+    searchView.unmount();
 
     renderWith(
       <ComposerProvider>
         <TopBar />
       </ComposerProvider>,
-      { viewer: TEST_VIEWER, path: '/search' },
+      { viewer: TEST_VIEWER, path: '/teams' },
     );
     expect(screen.queryByRole('button', { name: 'Search products, posts, hubs' })).toBeNull();
   });
@@ -121,7 +131,7 @@ describe('TopBar', () => {
     expect(routeComposerScope('/feed')).toEqual({});
   });
 
-  it('hides the sidebar toggle, disables the [ shortcut, and shows Feed & Categories links when showNavToggle is false', () => {
+  it('hides the sidebar toggle, disables the [ shortcut, and shows Feed, Categories & For teams links when showNavToggle is false', () => {
     renderWith(
       <ComposerProvider>
         <TopBar showNavToggle={false} />
@@ -132,8 +142,10 @@ describe('TopBar', () => {
     expect(screen.queryByRole('button', { name: /sidebar/i })).toBeNull();
     const feedLink = screen.getByRole('link', { name: 'Feed' });
     const categoriesLink = screen.getByRole('link', { name: 'Categories' });
+    const teamsLink = screen.getByRole('link', { name: 'For teams' });
     expect(feedLink.getAttribute('href')).toBe('/feed');
     expect(categoriesLink.getAttribute('href')).toBe('/categories');
+    expect(teamsLink.getAttribute('href')).toBe('/teams');
     expect(feedLink.className).toContain('text-ink');
     expect(feedLink.className).not.toContain('bg-brand-soft');
     expect(feedLink.className).not.toContain('text-brand');

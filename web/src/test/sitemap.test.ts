@@ -12,6 +12,7 @@ describe('sitemap', () => {
     );
     expect(xml).toContain('<loc>https://publisense.app/</loc>');
     expect(xml).toContain('<loc>https://publisense.app/about</loc>');
+    expect(xml).toContain('<loc>https://publisense.app/teams</loc>');
     expect(xml).toContain('<loc>https://publisense.app/categories</loc>');
     expect(xml).toContain('<loc>https://publisense.app/feed</loc>');
     expect(xml).not.toContain('<loc>https://publisense.app/explore</loc>');

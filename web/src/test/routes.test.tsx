@@ -27,6 +27,7 @@ const CASES: Array<[string, string]> = [
   ['/u/alex', '@alex'],
   ['/notifications', 'Notifications'],
   ['/settings', 'Settings'],
+  ['/teams', 'Turn public feedback into shipped momentum.'],
   ['/about', 'About Publisense'],
   ['/privacy', 'Privacy Policy'],
   ['/terms', 'Terms of Service'],
@@ -117,22 +118,23 @@ describe('routes', () => {
   });
 
   // Route shell classification:
-  // - Signed-out visitors never see NavRail or sidebar toggle (consistent TopBar with Feed & Categories).
+  // - Signed-out visitors never see NavRail or sidebar toggle (consistent TopBar with Feed, Categories & For teams).
   // - Signed-in members always see the same TopBar (with sidebar toggle, no Feed/Categories links):
   //   - WIDE_WITH_NAV (/admin/*, /categories, /c/:category), NARROW_WITH_NAV (/notifications), `/`, `/messages` and RAIL dock NavRail at xl+.
-  //   - WIDE_NO_NAV (manage) and FOCUSED_NARROW (settings, 404) keep NavRail closed (drawer-only).
+  //   - WIDE_NO_NAV (manage), MARKETING (/teams), and FOCUSED_NARROW (settings, 404) keep NavRail closed (drawer-only).
   // - SITE: SiteHeader + SiteFooter, no NavRail, no RightRail, max-w-content.
   const paths = CASES.map(([p]) => p);
   const WIDE_WITH_NAV = [...paths.filter((p) => p.startsWith('/admin')), '/categories', '/c/dev'];
   const NARROW_WITH_NAV = ['/notifications'];
   const WIDE_NO_NAV = ['/b/supabase/manage', '/h/acme/manage'];
   const FOCUSED_NARROW = ['/settings'];
+  const MARKETING = ['/teams'];
   const SITE = ['/about', '/privacy', '/terms', '/auth/reset', '/unsubscribe?token=abc'];
   const LANDING = ['/'];
   const RAIL = ['/feed', '/search?q=dark%20mode', '/b/supabase', '/b/supabase?tab=roadmap', '/h/acme', '/post/123', '/u/alex'];
 
   it('every route case is classified', () => {
-    expect([...WIDE_WITH_NAV, ...NARROW_WITH_NAV, ...WIDE_NO_NAV, ...FOCUSED_NARROW, ...SITE, ...LANDING, ...RAIL].sort()).toEqual([...paths].sort());
+    expect([...WIDE_WITH_NAV, ...NARROW_WITH_NAV, ...WIDE_NO_NAV, ...FOCUSED_NARROW, ...MARKETING, ...SITE, ...LANDING, ...RAIL].sort()).toEqual([...paths].sort());
   });
 
   function expectTopBar({ docked, signedIn }: { docked: boolean; signedIn: boolean }) {
@@ -207,6 +209,30 @@ describe('routes', () => {
     expect(main.className).not.toContain('max-w-wide');
   });
 
+  it.each(MARKETING)('%s uses full-bleed layout with drawer-only NavRail when signed in, TopBar For teams link, and LandingFooter', (path) => {
+    const first = renderAt(path);
+    expect(screen.queryByRole('complementary', { name: 'Main navigation' })).toBeNull();
+    expect(screen.queryByRole('complementary', { name: 'Sidebar' })).toBeNull();
+    const guestHeader = screen.getByRole('banner');
+    expect(within(guestHeader).getByRole('link', { name: 'For teams' }).getAttribute('href')).toBe('/teams');
+    expect(screen.queryByRole('button', { name: 'Search products, posts, hubs' })).toBeNull();
+    const guestMain = document.getElementById('main')!;
+    expect(guestMain.className).not.toContain('max-w-wide');
+    expect(guestMain.className).not.toContain('max-w-content');
+    expect(screen.getByRole('contentinfo', { name: 'Site footer' })).toBeTruthy();
+    first.unmount();
+
+    renderAt(path, TEST_VIEWER);
+    expect(screen.queryByRole('complementary', { name: 'Main navigation' })).toBeNull();
+    expect(screen.queryByRole('complementary', { name: 'Sidebar' })).toBeNull();
+    const memberHeader = screen.getByRole('banner');
+    expect(within(memberHeader).getByRole('button', { name: /sidebar/i })).toBeTruthy();
+    expect(within(memberHeader).getByRole('link', { name: 'For teams' }).getAttribute('href')).toBe('/teams');
+    const memberMain = document.getElementById('main')!;
+    expect(memberMain.className).not.toContain('max-w-wide');
+    expect(memberMain.className).not.toContain('max-w-content');
+  });
+
   it.each(LANDING)('%s signed out uses TopBar without NavRail or sidebar toggle, with the landing content and footer', (path) => {
     renderAt(path);
     expect(screen.queryByRole('complementary', { name: 'Main navigation' })).toBeNull();
@@ -216,6 +242,7 @@ describe('routes', () => {
     expect(within(header).getByRole('link', { name: 'Publisense home' }).getAttribute('href')).toBe('/');
     expect(within(header).getByRole('link', { name: 'Feed' }).getAttribute('href')).toBe('/feed');
     expect(within(header).getByRole('link', { name: 'Categories' }).getAttribute('href')).toBe('/categories');
+    expect(within(header).getByRole('link', { name: 'For teams' }).getAttribute('href')).toBe('/teams');
     expect(within(header).getByRole('button', { name: 'Sign in' })).toBeTruthy();
     expect(within(header).queryByRole('button', { name: 'Join Publisense' })).toBeNull();
     expect(within(header).queryByRole('link', { name: 'Explore' })).toBeNull();
@@ -227,7 +254,7 @@ describe('routes', () => {
     expect(within(footer).getByRole('link', { name: 'About' }).getAttribute('href')).toBe('/about');
   });
 
-  // The site pages are standalone website pages: a header with brand, About · Terms · Privacy
+  // The site pages are standalone website pages: a header with brand, For teams · About · Terms · Privacy
   // and Sign in, no nav rail, no tab bar, no right rail, the reading column and a footer.
   it.each(SITE)('%s uses the website header instead of the app nav', (path) => {
     renderAt(path);
@@ -237,6 +264,7 @@ describe('routes', () => {
     const header = screen.getByRole('banner');
     expect(within(header).getByRole('link', { name: 'Publisense home' }).getAttribute('href')).toBe('/');
     const legal = within(header).getByRole('navigation', { name: 'Legal links' });
+    expect(within(legal).getByRole('link', { name: 'For teams' }).getAttribute('href')).toBe('/teams');
     expect(within(legal).getByRole('link', { name: 'About' }).getAttribute('href')).toBe('/about');
     expect(within(legal).getByRole('link', { name: 'Terms' }).getAttribute('href')).toBe('/terms');
     expect(within(legal).getByRole('link', { name: 'Privacy' }).getAttribute('href')).toBe('/privacy');
@@ -306,9 +334,10 @@ describe('shellLayoutFor', () => {
     expect(shellLayoutFor([{ nav: 'invalid' }]).nav).toBe(true);
   });
 
-  it('sizes the column without the rail: wide by default, narrow on request, ignored with the rail', () => {
+  it('sizes the column without the rail: wide by default, narrow or full on request, ignored with the rail', () => {
     expect(shellLayoutFor([{ rail: false, width: 'narrow' }])).toEqual({ nav: true, rail: false, width: 'narrow', chrome: 'app', fill: false });
     expect(shellLayoutFor([{ rail: false, width: 'wide' }])).toEqual({ nav: true, rail: false, width: 'wide', chrome: 'app', fill: false });
+    expect(shellLayoutFor([{ nav: false, rail: false, width: 'full' }])).toEqual({ nav: false, rail: false, width: 'full', chrome: 'app', fill: false });
     expect(shellLayoutFor([{ rail: false, width: 'narrow' }, { width: 'wide' }])).toEqual({ nav: true, rail: false, width: 'wide', chrome: 'app', fill: false });
     expect(shellLayoutFor([{ rail: false }, { width: 'narrow' }])).toEqual({ nav: true, rail: false, width: 'narrow', chrome: 'app', fill: false });
     expect(shellLayoutFor([{ rail: true, width: 'wide' }])).toEqual({ nav: true, rail: true, width: 'narrow', chrome: 'app', fill: false });
@@ -330,13 +359,14 @@ describe('shellLayoutFor', () => {
 });
 
 describe('vercel.json SPA rewrites and security headers', () => {
-  it('rewrites /about to /about.html and app entry paths to /app.html without exposing /dev/kit', async () => {
+  it('rewrites /about and /teams to prerendered HTML and app entry paths to /app.html without exposing /dev/kit', async () => {
     const { default: vercel } = await import('../../vercel.json');
     const spaSources = new Set(vercel.rewrites.filter((r) => r.destination === '/app.html').map((r) => r.source));
     for (const path of ['/feed', '/categories', '/c/:category', '/search', '/notifications', '/messages', '/settings', '/privacy', '/terms', '/unsubscribe', '/auth/reset']) {
       expect(spaSources.has(path)).toBe(true);
     }
     expect(vercel.rewrites.find((r) => r.source === '/about')?.destination).toBe('/about.html');
+    expect(vercel.rewrites.find((r) => r.source === '/teams')?.destination).toBe('/teams.html');
     expect(spaSources.has('/explore')).toBe(false);
     expect(spaSources.has('/dev/kit')).toBe(false);
 

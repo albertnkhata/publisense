@@ -1,0 +1,445 @@
+/*
+ * Editorial marketing styles for /teams (`TeamsPage` & `TeamsArtifacts`).
+ * All colours derive strictly from variables in `theme.css` (check-style.mjs).
+ */
+
+/* ---------------------------------------------------------------------------
+ * Layout & Editorial Typography
+ * ------------------------------------------------------------------------- */
+.tm-page {
+  position: relative;
+  overflow-x: clip;
+}
+
+.tm-container {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 28px;
+}
+
+.tm-band {
+  padding-block: 88px;
+}
+
+.tm-band-tight {
+  padding-block: 64px;
+}
+
+.tm-band-tonal {
+  background-color: var(--bg-subtle);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.tm-eyebrow {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.tm-display {
+  margin: 0;
+  font-size: clamp(38px, 5vw, 60px);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  color: var(--ink-primary);
+  text-wrap: balance;
+}
+
+.tm-hero-sub {
+  margin: 0;
+  max-width: 620px;
+  font-size: 18px;
+  line-height: 1.56;
+  color: var(--ink-secondary);
+}
+
+.tm-section-title {
+  margin: 0;
+  font-size: clamp(28px, 3.2vw, 40px);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  color: var(--ink-primary);
+  text-wrap: balance;
+}
+
+.tm-section-sub {
+  margin: 0;
+  max-width: 600px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+/* ---------------------------------------------------------------------------
+ * Atmospheric Backdrops
+ * ------------------------------------------------------------------------- */
+.tm-hero {
+  position: relative;
+  padding-top: 64px;
+  padding-bottom: 84px;
+}
+
+.tm-hero-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--teams-hero-glow);
+}
+
+.tm-cta-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-card);
+  background-image: var(--teams-cta-glow);
+  box-shadow: var(--teams-stage-shadow), inset 0 1px 0 var(--teams-rim);
+  padding: 56px 40px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Interactive Specular Cursor Spotlight
+ * ------------------------------------------------------------------------- */
+.tm-spotlight {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-card);
+  box-shadow: inset 0 1px 0 var(--teams-rim);
+  transition: border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+
+.tm-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: var(--teams-sheen);
+  transition: opacity 220ms var(--ease-out);
+}
+
+.tm-spotlight:hover {
+  border-color: var(--border-strong);
+}
+
+.tm-spotlight:hover::before {
+  opacity: 1;
+}
+
+.tm-spotlight-inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------------------------------------------------------------------------
+ * Scroll Reveal Choreography (SSR-safe)
+ * ------------------------------------------------------------------------- */
+.tm-reveal {
+  transition: opacity 520ms var(--ease-out), transform 520ms var(--ease-out);
+  transition-delay: var(--tm-delay, 0ms);
+}
+
+.tm-reveal-pending {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.tm-reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---------------------------------------------------------------------------
+ * Hero Workbench Stage & Floating Artifacts
+ * ------------------------------------------------------------------------- */
+.tm-copy {
+  line-height: 1.6;
+}
+
+.tm-stage-wrap {
+  position: relative;
+  max-width: 1080px;
+  margin-inline: auto;
+  margin-top: 52px;
+}
+
+.tm-stage-frame {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 28px;
+  border-radius: 16px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-card);
+  box-shadow: var(--teams-stage-shadow), inset 0 1px 0 var(--teams-rim);
+}
+
+.tm-stage-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.tm-stage-floats-inline {
+  position: relative;
+  z-index: 2;
+  max-width: 960px;
+  margin: -20px auto 0;
+  padding-inline: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 14px;
+}
+
+.tm-float-card {
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-card);
+  box-shadow: var(--teams-float-shadow), inset 0 1px 0 var(--teams-rim);
+  transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out);
+}
+
+.tm-float-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--teams-brand-border);
+}
+
+.tm-node-ring {
+  box-shadow: 0 0 0 6px var(--brand-soft), var(--shadow-elevated-value);
+}
+
+.tm-badge-pop {
+  animation: tm-badge-pop-in 260ms var(--ease-out);
+}
+
+@keyframes tm-badge-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Animated SVG Signal Beams & Progress Rail
+ * ------------------------------------------------------------------------- */
+.tm-beam-track {
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  fill: none;
+}
+
+.tm-beam-flow {
+  stroke: var(--brand);
+  stroke-width: 2;
+  stroke-linecap: round;
+  fill: none;
+  stroke-dasharray: 10 22;
+  animation: tm-beam-dash 2.2s linear infinite;
+}
+
+.tm-beam-flow-success {
+  stroke: var(--success);
+  stroke-width: 2;
+  stroke-linecap: round;
+  fill: none;
+  stroke-dasharray: 10 22;
+  animation: tm-beam-dash 2.2s linear infinite;
+}
+
+@keyframes tm-beam-dash {
+  from {
+    stroke-dashoffset: 64;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.tm-progress-track {
+  position: relative;
+  height: 4px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  background-color: var(--border-subtle);
+}
+
+.tm-progress-fill {
+  height: 100%;
+  width: var(--tm-progress, 20%);
+  border-radius: 999px;
+  background-color: var(--tm-progress-color, var(--brand));
+  transition: width 360ms var(--ease-out), background-color 280ms var(--ease-out);
+}
+
+/* ---------------------------------------------------------------------------
+ * Artifact Surface Helpers (token-bound tints, hairline specs, badges)
+ * ------------------------------------------------------------------------- */
+.tm-pill-success {
+  border: 1px solid var(--teams-success-border);
+  background-color: var(--teams-success-soft);
+  color: var(--success);
+}
+
+.tm-pill-brand {
+  border: 1px solid var(--teams-brand-border);
+  background-color: var(--brand-soft);
+  color: var(--brand);
+}
+
+.tm-row-active {
+  border-color: var(--teams-brand-border);
+  background-color: var(--brand-soft);
+}
+
+.tm-row-shipped {
+  border-color: var(--teams-success-border);
+  background-color: var(--teams-success-soft);
+}
+
+.tm-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--border-subtle);
+  border-left: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  overflow: hidden;
+  background-color: var(--bg-card);
+}
+
+.tm-spec-cell {
+  padding: 28px 26px;
+  border-right: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background-color 160ms var(--ease-out);
+}
+
+.tm-spec-cell:hover {
+  background-color: var(--bg-subtle);
+}
+
+.tm-faq-chevron {
+  transition: transform 200ms var(--ease-out);
+}
+
+.tm-faq-chevron[data-open='true'] {
+  transform: rotate(180deg);
+}
+
+.tm-badge-svg {
+  display: block;
+  height: 22px;
+  width: auto;
+  border-radius: 4px;
+}
+
+.tm-badge-label-bg {
+  fill: var(--teams-badge-label-bg);
+}
+
+.tm-badge-brand-bg {
+  fill: var(--brand);
+}
+
+.tm-badge-text {
+  fill: var(--on-brand);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------------------
+ * Responsive Breakpoints
+ * ------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .tm-stage-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tm-spec-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .tm-stage-frame {
+    padding-bottom: 0;
+  }
+
+  .tm-stage-grid {
+    border-bottom: 0;
+  }
+
+  .tm-stage-floats-inline {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 14px;
+    padding-inline: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .tm-container {
+    padding-inline: 16px;
+  }
+
+  .tm-hero {
+    padding-top: 40px;
+    padding-bottom: 52px;
+  }
+
+  .tm-band {
+    padding-block: 56px;
+  }
+
+  .tm-band-tight {
+    padding-block: 44px;
+  }
+
+  .tm-stage-wrap {
+    margin-top: 36px;
+  }
+
+  .tm-spec-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tm-spec-cell {
+    padding: 22px 18px;
+  }
+
+  .tm-cta-card {
+    padding: 36px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-beam-flow,
+  .tm-beam-flow-success,
+  .tm-badge-pop {
+    animation: none !important;
+  }
+
+  .tm-float-card:hover {
+    transform: none;
+  }
+
+  .tm-reveal,
+  .tm-reveal-pending {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
