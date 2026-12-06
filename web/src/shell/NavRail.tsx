@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
-import { NavLink, useLocation } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 import {
   followKey,
   isLive,
@@ -16,6 +16,7 @@ import { cx } from '../lib/cx';
 import { MQ, useMediaQuery } from '../lib/useMediaQuery';
 import { useViewer } from '../lib/viewer';
 import { BoardAvatar, HubAvatar, Icon, Tooltip, type IconName } from '../ui';
+import { BrandSymbol } from './BrandMark';
 
 const NAV_KEY = 'publisense:nav-collapsed';
 const FOLLOWED_RAIL_LIMIT = 8;
@@ -73,11 +74,12 @@ export function useNavCollapsed(drawerOnly = false) {
 }
 
 /**
- * Left navigation rail seated beneath the global TopBar (signed-in only).
- * - At xl+ (1400px+) on browse/admin routes (`drawerOnly={false}`): docks at
- *   240px and can be collapsed to 64px via the TopBar toggle or `[`.
+ * Left navigation rail (signed-in only).
+ * - At xl+ (1400px+) on browse/admin routes (`drawerOnly={false}`): docks beneath
+ *   the global TopBar at 240px and can be collapsed to 64px via the TopBar toggle or `[`.
  * - Below xl OR on focused routes (`drawerOnly={true}`): takes 0px when closed
- *   and opens as a 240px left-edge overlay drawer when toggled.
+ *   and opens as a full-height 240px left-edge overlay drawer above the TopBar,
+ *   including its own toggle and brand header while dimming the rest of the page.
  * - Hidden at sm, where the TabBar takes over.
  */
 export function NavRail({ drawerOnly = false }: { drawerOnly?: boolean } = {}) {
@@ -109,7 +111,7 @@ export function NavRail({ drawerOnly = false }: { drawerOnly?: boolean } = {}) {
         <div
           aria-hidden="true"
           onClick={closeOverlay}
-          className="fixed inset-x-0 top-9 bottom-0 z-20 animate-fade-in bg-overlay max-sm:hidden"
+          className="fixed inset-0 z-40 animate-fade-in bg-overlay max-sm:hidden"
         />
       ) : null}
       <aside
@@ -117,14 +119,39 @@ export function NavRail({ drawerOnly = false }: { drawerOnly?: boolean } = {}) {
         data-collapsed={collapsed || undefined}
         data-overlay={overlay || undefined}
         className={cx(
-          'group flex h-nav-height shrink-0 flex-col border-r border-line px-3 pt-3 pb-3 select-none',
+          'group flex shrink-0 flex-col border-r border-line select-none',
           'transition-all duration-180 ease-out max-sm:hidden',
           isDrawerMode
-            ? 'fixed top-9 left-0 z-30 w-nav bg-page shadow-overlay'
-            : cx('sticky top-9 z-20 bg-transparent', collapsed ? 'w-nav-collapsed' : 'w-nav'),
+            ? 'fixed inset-y-0 left-0 z-40 w-nav bg-page shadow-overlay'
+            : cx('sticky top-9 z-20 h-nav-height bg-transparent', collapsed ? 'w-nav-collapsed' : 'w-nav'),
         )}
       >
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-none">
+        {overlay ? (
+          <div className="flex h-9 shrink-0 items-center gap-1 border-b border-line px-3">
+            <Tooltip content="Close sidebar" side="bottom" delay={0}>
+              <button
+                type="button"
+                onClick={closeOverlay}
+                aria-label="Close sidebar"
+                aria-expanded={true}
+                aria-keyshortcuts="["
+                className="grid h-8 w-gutter shrink-0 place-items-center rounded-md border-0 bg-transparent text-ink-secondary transition-colors duration-120 hover:bg-subtle hover:text-ink focus-visible:opacity-100"
+              >
+                <Icon name="sidebar" size={18} strokeWidth={1.75} />
+              </button>
+            </Tooltip>
+            <Link
+              to="/"
+              aria-label="Publisense home"
+              onClick={closeOverlay}
+              className="flex h-8 shrink-0 items-center gap-2 overflow-hidden rounded-md px-1 text-ink no-underline"
+            >
+              <BrandSymbol />
+              <span className="text-lg font-bold whitespace-nowrap">Publisense</span>
+            </Link>
+          </div>
+        ) : null}
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pt-3 pb-3 scrollbar-none">
           <nav aria-label="Primary" className="mb-3 flex flex-col gap-1">
             <NavRow to="/" icon="home" label="Home" collapsed={collapsed} end />
             <NavRow to="/feed" icon="feed" label="Feed" collapsed={collapsed} />

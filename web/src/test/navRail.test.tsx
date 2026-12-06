@@ -185,6 +185,9 @@ describe('NavRail links and layout', () => {
       const rail = screen.getByRole('complementary', { name: 'Main navigation' });
       expect(rail.getAttribute('data-collapsed')).toBeNull();
       expect(rail.getAttribute('data-overlay')).toBe('true');
+      expect(rail.className).toContain('inset-y-0');
+      expect(rail.className).toContain('z-40');
+      expect(within(rail).getByRole('link', { name: 'Publisense home' }).getAttribute('href')).toBe('/');
       expect(within(rail).getByRole('link', { name: 'Categories' }).getAttribute('href')).toBe('/categories');
 
       fireEvent.keyDown(window, { key: 'Escape' });
@@ -207,8 +210,9 @@ describe('NavRail links and layout', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Expand sidebar' }));
     const rail = screen.getByRole('complementary', { name: 'Main navigation' });
     expect(rail.getAttribute('data-overlay')).toBe('true');
+    expect(within(rail).getByRole('link', { name: 'Publisense home' }).getAttribute('href')).toBe('/');
 
-    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.click(within(rail).getByRole('button', { name: 'Close sidebar' }));
     expect(screen.queryByRole('complementary', { name: 'Main navigation' })).toBeNull();
   });
 
