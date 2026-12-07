@@ -6,7 +6,7 @@
  */
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { OG_HEIGHT, OG_WIDTH, ogCard } from './_lib/ogCard.js';
 import { cardData } from './_lib/ogData.js';
@@ -39,9 +39,14 @@ export async function GET(request: Request): Promise<Response> {
     const url = new URL(request.url);
     const data = await cardData(url.searchParams.get('kind') ?? '', url.searchParams.get('key') ?? '');
     if (!data) return fallback('not-found');
-    // @vercel/og@1.0.3's dist/index.node.js uses an esbuild __require("fs") shim
-    // that checks global `require`; provide it under ESM ("type": "module").
-    (globalThis as Record<string, unknown>).require ??= createRequire(import.meta.url);
+    // @vercel/og@1.0.3's dist/index.node.js + yoga.wasm Emscripten glue expect CJS
+    // globals (`require`, `__dirname`, `__filename`) when loaded under ESM ("type": "module").
+    const req = createRequire(import.meta.url);
+    const ogEntry = req.resolve('@vercel/og');
+    const g = globalThis as Record<string, unknown>;
+    g.require ??= req;
+    g.__filename ??= ogEntry;
+    g.__dirname ??= dirname(ogEntry);
     const { ImageResponse } = await import('@vercel/og');
     const image = new ImageResponse(ogCard(data) as unknown as ConstructorParameters<typeof ImageResponse>[0], {
       width: OG_WIDTH,
