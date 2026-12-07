@@ -224,7 +224,7 @@ export function useBoardLogo() {
     mutationFn: (v: { id: string; file: File | null; previous: string | null }) =>
       v.file ? uploadBoardLogo(v.id, v.file, v.previous) : removeBoardLogo(v.id, v.previous).then(() => null),
     onSuccess: () => {
-      for (const key of [['board'], ['boards'], ['hub'], ['hubs'], ['posts']]) void qc.invalidateQueries({ queryKey: key });
+      for (const key of [['board'], ['boards'], ['hub'], ['hubs'], ['posts'], ['admin-products']]) void qc.invalidateQueries({ queryKey: key });
     },
   });
 }
