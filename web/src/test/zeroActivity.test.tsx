@@ -139,16 +139,23 @@ describe('discovery home while quiet', () => {
 });
 
 describe('claim line', () => {
-  it('offers "Claim this product" on generic pages or boards', async () => {
+  it('offers "Claim your board" on generic pages', async () => {
     renderWith(<ClaimProvider><ClaimLine /></ClaimProvider>);
-    expect(screen.getByText('Maintain a product?')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Claim this product' })).toBeTruthy();
+    expect(screen.getByText('Building a product?')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Claim your board' })).toBeTruthy();
+  });
+
+  it('offers "Claim it" on unclaimed board pages', async () => {
+    boardsApi.fetchBoards.mockResolvedValue([FIGMA]);
+    renderWith(<ClaimProvider><ClaimLine /></ClaimProvider>, { path: '/b/figma' });
+    expect(await screen.findByText('Building this product?')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Claim it' })).toBeTruthy();
   });
 
   it('offers "Claim this hub" on hub pages', async () => {
     boardsApi.fetchHubs.mockResolvedValue([{ id: 'h1', slug: 'figma', name: 'Figma', claimed_at: null }]);
     renderWith(<ClaimProvider><ClaimLine /></ClaimProvider>, { path: '/h/figma' });
-    expect(await screen.findByText('Maintain these products?')).toBeTruthy();
+    expect(await screen.findByText('Building these products?')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Claim this hub' })).toBeTruthy();
   });
 
@@ -156,7 +163,7 @@ describe('claim line', () => {
     boardsApi.fetchHubs.mockResolvedValue([{ id: 'h1', slug: 'figma', name: 'Figma', claimed_at: '2026-10-01T00:00:00Z' }]);
     renderWith(<ClaimProvider><ClaimLine /></ClaimProvider>, { path: '/h/figma' });
     await waitFor(() => expect(boardsApi.fetchHubs).toHaveBeenCalled());
-    expect(await screen.findByText('Maintain a product?')).toBeTruthy();
+    expect(await screen.findByText('Building a product?')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Claim this hub' })).toBeNull();
   });
 });

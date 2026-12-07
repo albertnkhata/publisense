@@ -52,10 +52,11 @@ export function ClaimLine() {
     }
   };
 
-  // Hub copy only while the hub can still be claimed; otherwise the generic picker line.
+  // Contextual copy while the current hub or board can still be claimed; otherwise the generic picker line.
   const hubOpen = Boolean(hereHub && !hereHub.claimed_at);
-  const actionText = hubOpen ? 'Claim this hub' : 'Claim this product';
-  const promptText = hubOpen ? 'Maintain these products?' : 'Maintain a product?';
+  const boardOpen = Boolean(hereBoard && !hereBoard.claimed_at);
+  const promptText = hubOpen ? 'Building these products?' : boardOpen ? 'Building this product?' : 'Building a product?';
+  const actionText = hubOpen ? 'Claim this hub' : boardOpen ? 'Claim it' : 'Claim your board';
 
   return (
     <p className="m-0 px-2 text-sm text-ink-muted">

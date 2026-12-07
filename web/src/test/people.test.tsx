@@ -225,7 +225,7 @@ describe('user page', () => {
   it('managing nothing: no claim prompt on the profile', async () => {
     renderAt(`/u/${ME.handle}`);
     expect(await screen.findByRole('tab', { name: /Upvoted/ })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Claim this product/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Claim your board|Claim it/ })).toBeNull();
   });
 
   it('an unknown handle says so', async () => {
