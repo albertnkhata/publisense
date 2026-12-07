@@ -20,4 +20,12 @@ describe('build-time prerendering', () => {
     expect(html).toContain('Teams prove ownership');
     expect(html).toContain('Follow real progress');
   });
+
+  it('renders crawlable HTML for /teams in Node', async () => {
+    const html = await renderRoute('/teams');
+    expect(html).toContain('Listen in public.');
+    expect(html).toContain('Ship');
+    expect(html).toContain('Prove ownership once.');
+    expect(html).toContain('Claim your product');
+  });
 });

@@ -26,6 +26,7 @@ describe('TabBar 5-item mobile nav', () => {
     fireEvent.click(within(nav).getByRole('button', { name: 'More' }));
     const sheet = screen.getByRole('dialog', { name: 'Menu' });
     expect(within(sheet).getByRole('link', { name: 'Categories' }).getAttribute('href')).toBe('/categories');
+    expect(within(sheet).getByRole('link', { name: 'For teams' }).getAttribute('href')).toBe('/teams');
     expect(within(sheet).getByRole('button', { name: /Appearance/ })).toBeTruthy();
     expect(within(sheet).getByRole('link', { name: 'About' }).getAttribute('href')).toBe('/about');
     expect(within(sheet).getByRole('link', { name: 'Terms' }).getAttribute('href')).toBe('/terms');
@@ -64,6 +65,7 @@ describe('TabBar 5-item mobile nav', () => {
     const sheet = screen.getByRole('dialog', { name: TEST_VIEWER.name });
     expect(within(sheet).getByRole('link', { name: 'Profile' }).getAttribute('href')).toBe(`/u/${TEST_VIEWER.handle}`);
     expect(within(sheet).getByRole('link', { name: 'Categories' }).getAttribute('href')).toBe('/categories');
+    expect(within(sheet).getByRole('link', { name: 'For teams' }).getAttribute('href')).toBe('/teams');
     expect(within(sheet).getByRole('link', { name: 'Settings' }).getAttribute('href')).toBe('/settings');
     expect(within(sheet).getByRole('button', { name: /Appearance/ })).toBeTruthy();
     const signOutBtn = within(sheet).getByRole('button', { name: 'Sign out' });

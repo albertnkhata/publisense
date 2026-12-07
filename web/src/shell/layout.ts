@@ -30,7 +30,7 @@ import { useMatches } from 'react-router';
  *     people land on from a link (about and legal pages). Implies `nav: false`,
  *     no right rail and the narrow reading column.
  */
-export type ShellWidth = 'narrow' | 'wide';
+export type ShellWidth = 'narrow' | 'wide' | 'full';
 export type ShellChrome = 'app' | 'site';
 
 export interface ShellHandle {
@@ -44,7 +44,7 @@ export interface ShellHandle {
 export interface ShellLayout {
   nav: boolean;
   rail: boolean;
-  /** The content column: `narrow` is max-w-content, `wide` is max-w-wide. Always `narrow` with the rail. */
+  /** The content column: `narrow` is max-w-content, `wide` is max-w-wide, `full` is edge-to-edge. Always `narrow` with the rail. */
   width: ShellWidth;
   chrome: ShellChrome;
   /** One screen tall, no page scroll: the page scrolls its own panes. */
@@ -53,6 +53,8 @@ export interface ShellLayout {
 
 /** `/`, `/categories` and `/c/:category`: wide discovery directory (NavRail when signed in, no right rail). */
 export const EXPLORE_PAGE = { rail: false, width: 'wide' } as const satisfies ShellHandle;
+/** `/teams`: full-bleed marketing page with drawer-only NavRail when signed in, no right rail. */
+export const MARKETING_PAGE = { nav: false, rail: false, width: 'full' } as const satisfies ShellHandle;
 /** `/admin` workspace: left NavRail (with AdminSections), no right rail, wide column. */
 export const STAFF_PAGE = { rail: false, width: 'wide' } as const satisfies ShellHandle;
 /** Narrow reading column with NavRail when signed in (Notifications). */
@@ -77,7 +79,7 @@ export function shellLayoutFor(handles: unknown[]): ShellLayout {
     const s = h as ShellHandle;
     if (typeof s.nav === 'boolean') nav = s.nav;
     if (typeof s.rail === 'boolean') rail = s.rail;
-    if (s.width === 'narrow' || s.width === 'wide') width = s.width;
+    if (s.width === 'narrow' || s.width === 'wide' || s.width === 'full') width = s.width;
     if (s.chrome === 'app' || s.chrome === 'site') chrome = s.chrome;
     if (typeof s.fill === 'boolean') fill = s.fill;
   }

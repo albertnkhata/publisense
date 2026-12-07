@@ -85,14 +85,17 @@ export function AppShell() {
             <div className={cx('flex min-w-0 flex-1 flex-col', fill && 'min-h-0')}>
               <div
                 className={cx(
-                  'mx-auto flex w-full flex-1 justify-center gap-rail-gap',
-                  fill ? 'min-h-0 max-sm:pb-tabbar' : 'px-6 pt-5 pb-10 max-sm:px-3 max-sm:pt-4 max-sm:pb-10',
+                  'mx-auto flex w-full flex-1 justify-center',
+                  fill ? 'min-h-0 gap-rail-gap max-sm:pb-tabbar' : width === 'full' ? '' : 'gap-rail-gap px-6 pt-5 pb-10 max-sm:px-3 max-sm:pt-4 max-sm:pb-10',
                 )}
               >
                 <main
                   id="main"
                   tabIndex={-1}
-                  className={cx('w-full min-w-0 flex-1 outline-none', fill ? 'flex min-h-0 flex-col' : width === 'narrow' ? 'max-w-content' : 'max-w-wide')}
+                  className={cx(
+                    'w-full min-w-0 flex-1 outline-none',
+                    fill ? 'flex min-h-0 flex-col' : width === 'narrow' ? 'max-w-content' : width === 'full' ? '' : 'max-w-wide',
+                  )}
                 >
                   <Outlet />
                 </main>

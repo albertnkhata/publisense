@@ -161,6 +161,9 @@ export function TabBar({ showPost = true }: { showPost?: boolean } = {}) {
                   <SheetLink to="/categories" icon="hub" onClick={closeSheet}>
                     Categories
                   </SheetLink>
+                  <SheetLink to="/teams" icon="building" onClick={closeSheet}>
+                    For teams
+                  </SheetLink>
                   <SheetLink to="/settings" icon="settings" onClick={closeSheet}>
                     Settings
                   </SheetLink>
@@ -187,6 +190,9 @@ export function TabBar({ showPost = true }: { showPost?: boolean } = {}) {
                   </button>
                   <SheetLink to="/categories" icon="hub" onClick={closeSheet}>
                     Categories
+                  </SheetLink>
+                  <SheetLink to="/teams" icon="building" onClick={closeSheet}>
+                    For teams
                   </SheetLink>
                 </>
               )}

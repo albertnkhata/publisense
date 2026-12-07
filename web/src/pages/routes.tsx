@@ -30,6 +30,7 @@ export { AdminCompaniesPage } from './AdminPages';
 
 // Step 4: account and site screens.
 export { AboutPage } from './AboutPage';
+export { TeamsPage } from './TeamsPage';
 export { SettingsPage } from './SettingsPage';
 export { PrivacyPage, TermsPage } from './LegalPages';
 export { AuthResetPage } from './AuthResetPage';

@@ -69,6 +69,9 @@ export function LandingFooter() {
     <footer aria-label="Site footer" className="border-t border-line py-6">
       <div className="mx-auto flex w-full max-w-wide flex-wrap items-center justify-center gap-4 px-6 text-sm text-ink-muted max-sm:px-3">
         <nav aria-label="Footer links" className="flex flex-wrap items-center gap-4">
+          <Link to="/teams" className="text-ink-muted no-underline transition-colors duration-120 hover:text-ink">
+            For teams
+          </Link>
           <Link to="/about" className="text-ink-muted no-underline transition-colors duration-120 hover:text-ink">
             About
           </Link>
@@ -190,9 +193,17 @@ export function LandingPage() {
               Claim its board for free to reply as the verified team, set statuses and show what shipped.
             </p>
           </div>
-          <Button variant="secondary" onClick={() => openClaim()}>
-            Claim your product
-          </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              to="/teams"
+              className="text-sm font-semibold whitespace-nowrap text-brand no-underline transition-colors duration-120 hover:text-brand-hover hover:underline"
+            >
+              For teams →
+            </Link>
+            <Button variant="secondary" onClick={() => openClaim()}>
+              Claim your product
+            </Button>
+          </div>
         </section>
 
         {boards.isSuccess && hubs.isSuccess ? (
