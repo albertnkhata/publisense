@@ -2,7 +2,7 @@
 
 Run by Hark on Oct 26, 2026, about 22:42 to 23:20 CAT, against https://publisense.app and Supabase project `wyjfgrgxmhumyzwcrywj`. All writes and cleanup were done by **23:12 CAT**, well before the 02:23 CAT scheduled backup and the 03:07 CAT smoke test.
 
-**Pre-write backup:** GitHub Actions run [40398200827](https://github.com/albertnkhata/publisense/actions/runs/40398200827) (workflow_dispatch on `main`, success, started 22:43 CAT).
+**Pre-write backup:** GitHub Actions run [40398200827](https://github.com/publisense/publisense/actions/runs/40398200827) (workflow_dispatch on `main`, success, started 22:43 CAT).
 
 ## Method
 
@@ -79,8 +79,8 @@ Run by Hark on Oct 26, 2026, about 22:42 to 23:20 CAT, against https://publisens
 
 | # | Title | Severity |
 |---|---|---|
-| [#170](https://github.com/albertnkhata/publisense/issues/170) | Whitespace-only post titles and replies are accepted by the API | low |
-| [#171](https://github.com/albertnkhata/publisense/issues/171) | Composer silently truncates titles over 140 characters and gives no reason when Post is disabled | low |
+| [#170](https://github.com/publisense/publisense/issues/170) | Whitespace-only post titles and replies are accepted by the API | low |
+| [#171](https://github.com/publisense/publisense/issues/171) | Composer silently truncates titles over 140 characters and gives no reason when Post is disabled | low |
 
 No fixes were made and nothing was merged.
 
