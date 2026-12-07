@@ -915,7 +915,7 @@ function LogoUrlDialog({ b, onClose }: { b: QueuedBoard; onClose: () => void }) 
     }
     setBusy(true);
     try {
-      const res = await fetch(trimmed);
+      const res = await fetch(`/api/logo-proxy?url=${encodeURIComponent(trimmed)}`);
       if (!res.ok) throw new Error(`Image fetch failed (HTTP ${res.status}).`);
       const blob = await res.blob();
       const ext = blob.type.includes('webp') ? 'webp' : blob.type.includes('jpeg') || blob.type.includes('jpg') ? 'jpg' : 'png';
