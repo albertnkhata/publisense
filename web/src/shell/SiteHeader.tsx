@@ -29,6 +29,9 @@ export function SiteHeader() {
           <span className="max-sm:hidden">Publisense</span>
         </Link>
         <nav aria-label="Legal links" className="flex items-center gap-4 max-sm:gap-3">
+          <NavLink to="/teams" className={legalLink}>
+            For teams
+          </NavLink>
           <NavLink to="/about" className={legalLink}>
             About
           </NavLink>

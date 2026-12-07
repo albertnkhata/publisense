@@ -40,7 +40,7 @@ export function TopBar({ showNavToggle = true, drawerOnly = false }: { showNavTo
   useShortcut('c', onPost);
   useShortcut('[', toggle, { enabled: showNavToggle });
 
-  const showSearch = pathname !== '/search' && pathname !== '/';
+  const showSearch = pathname !== '/search' && pathname !== '/' && pathname !== '/teams';
 
   return (
     <header className="sticky top-0 z-30 flex h-9 w-full shrink-0 items-center border-b border-line bg-glass px-3 backdrop-blur-md">
@@ -68,7 +68,11 @@ export function TopBar({ showNavToggle = true, drawerOnly = false }: { showNavTo
             <BrandSymbol />
             <span className="text-lg font-bold whitespace-nowrap">Publisense</span>
           </Link>
-          {!showNavToggle ? (
+          {showNavToggle ? (
+            <NavLink to="/teams" className={(s) => cx(topNavLink(s), 'ml-2 max-lg:hidden')}>
+              For teams
+            </NavLink>
+          ) : (
             <nav aria-label="Primary" className="ml-2 flex items-center gap-1 max-sm:hidden">
               <NavLink to="/feed" className={topNavLink}>
                 Feed
@@ -76,8 +80,11 @@ export function TopBar({ showNavToggle = true, drawerOnly = false }: { showNavTo
               <NavLink to="/categories" className={topNavLink}>
                 Categories
               </NavLink>
+              <NavLink to="/teams" className={topNavLink}>
+                For teams
+              </NavLink>
             </nav>
-          ) : null}
+          )}
         </span>
 
         {showSearch ? (

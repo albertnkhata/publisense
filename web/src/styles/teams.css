@@ -1,0 +1,404 @@
+/*
+ * Editorial marketing styles for /teams (`TeamsPage` & `TeamsVisuals`).
+ * Placed inside `@layer components` so Tailwind utilities (`mt-5`, `mt-3`, etc.)
+ * always compose cleanly on top of component defaults.
+ * All colours derive strictly from CSS custom properties in `theme.css`.
+ */
+
+@layer components {
+  .tp-page {
+    position: relative;
+    overflow-x: clip;
+  }
+
+  .tp-container {
+    width: 100%;
+    max-width: 1120px;
+    margin-inline: auto;
+    padding-inline: 28px;
+  }
+
+  /* -------------------------------------------------------------------------
+   * Editorial Typography & Rhythm
+   * ----------------------------------------------------------------------- */
+  .tp-hero {
+    position: relative;
+    padding-top: 80px;
+    padding-bottom: 104px;
+  }
+
+  .tp-hero-light {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: var(--tp-hero-light);
+  }
+
+  .tp-display {
+    margin: 0;
+    font-size: clamp(40px, 5.4vw, 64px);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+    color: var(--ink-primary);
+    text-wrap: balance;
+  }
+
+  .tp-hero-lede {
+    margin: 0;
+    max-width: 560px;
+    font-size: 17px;
+    line-height: 1.58;
+    color: var(--ink-secondary);
+  }
+
+  .tp-beat {
+    padding-block: 104px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .tp-heading {
+    margin: 0;
+    font-size: clamp(26px, 2.8vw, 36px);
+    line-height: 1.15;
+    letter-spacing: -0.028em;
+    font-weight: 600;
+    color: var(--ink-primary);
+    text-wrap: balance;
+  }
+
+  .tp-heading-muted {
+    color: var(--ink-muted);
+  }
+
+  .tp-copy {
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.62;
+    color: var(--ink-secondary);
+  }
+
+  .tp-split {
+    display: grid;
+    grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+    align-items: center;
+    gap: 56px;
+  }
+
+  .tp-split-flip {
+    display: grid;
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
+    align-items: center;
+    gap: 56px;
+  }
+
+  /* -------------------------------------------------------------------------
+   * Tonal Stage Plates & Software-Native Windows
+   * ----------------------------------------------------------------------- */
+  .tp-plate {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid var(--border-subtle);
+    background: var(--tp-plate-bg);
+    box-shadow: inset 0 1px 0 var(--tp-rim);
+    padding: 24px;
+    transition: border-color 220ms var(--ease-out);
+  }
+
+  .tp-plate::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: var(--tp-plate-sheen);
+    transition: opacity 260ms var(--ease-out);
+  }
+
+  .tp-plate:hover {
+    border-color: var(--border-strong);
+  }
+
+  .tp-plate:hover::before {
+    opacity: 1;
+  }
+
+  .tp-plate-inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  .tp-stage-plate {
+    margin-top: 52px;
+    padding: 20px;
+  }
+
+  .tp-window {
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-card);
+    box-shadow: var(--tp-window-shadow);
+  }
+
+  .tp-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.95fr);
+  }
+
+  .tp-stack-frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid var(--border-subtle);
+    background: var(--tp-plate-bg);
+    box-shadow: inset 0 1px 0 var(--tp-rim);
+  }
+
+  .tp-stack-cell {
+    padding: 28px;
+    min-width: 0;
+  }
+
+  .tp-stack-cell + .tp-stack-cell {
+    border-left: 1px solid var(--border-subtle);
+  }
+
+  /* -------------------------------------------------------------------------
+   * Restrained State Surfaces & Motion
+   * ----------------------------------------------------------------------- */
+  .tp-reveal {
+    transition: opacity 360ms var(--ease-out), transform 360ms var(--ease-out);
+    transition-delay: var(--tp-delay, 0ms);
+  }
+
+  .tp-reveal-pending {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  .tp-reveal-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .tp-panel-enter {
+    animation: tp-panel-fade 200ms var(--ease-out);
+  }
+
+  .tp-chip-brand {
+    border-color: var(--tp-brand-border);
+    background-color: var(--brand-soft);
+    color: var(--brand);
+  }
+
+  .tp-chip-success {
+    border-color: var(--tp-success-border);
+    background-color: var(--tp-success-soft);
+    color: var(--success);
+  }
+
+  .tp-beam-track {
+    stroke: var(--border-strong);
+    stroke-width: 1.25;
+    fill: none;
+  }
+
+  .tp-beam-flow {
+    stroke: var(--brand);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    fill: none;
+    stroke-dasharray: 8 24;
+    animation: tp-beam-move 2.4s linear infinite;
+  }
+
+  .tp-badge-svg {
+    display: block;
+    height: 20px;
+    width: auto;
+    border-radius: 3px;
+  }
+
+  .tp-badge-label-bg {
+    fill: var(--tp-badge-label-bg);
+  }
+
+  .tp-badge-brand-bg {
+    fill: var(--brand);
+  }
+
+  .tp-badge-text {
+    fill: var(--on-brand);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  /* -------------------------------------------------------------------------
+   * Quiet Hairline Ledger & Closing Beat
+   * ----------------------------------------------------------------------- */
+  .tp-ledger {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .tp-ledger-item {
+    padding: 36px 24px 36px 0;
+  }
+
+  .tp-ledger-item + .tp-ledger-item {
+    border-left: 1px solid var(--border-subtle);
+    padding-left: 24px;
+  }
+
+  .tp-closing {
+    position: relative;
+    padding-block: 112px;
+  }
+
+  .tp-closing-light {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: var(--tp-closing-light);
+  }
+
+  /* -------------------------------------------------------------------------
+   * Responsive
+   * ----------------------------------------------------------------------- */
+  @media (max-width: 960px) {
+    .tp-split,
+    .tp-split-flip {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+
+    .tp-split-flip > :first-child {
+      order: 2;
+    }
+
+    .tp-split-flip > :last-child {
+      order: 1;
+    }
+
+    .tp-hero-grid,
+    .tp-stack-frame {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tp-stack-cell + .tp-stack-cell {
+      border-left: 0;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .tp-ledger {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tp-ledger-item {
+      padding: 28px 20px;
+    }
+
+    .tp-ledger-item + .tp-ledger-item {
+      border-left: 0;
+      padding-left: 20px;
+    }
+
+    .tp-ledger-item:nth-child(even) {
+      border-left: 1px solid var(--border-subtle);
+    }
+
+    .tp-ledger-item:nth-child(n + 3) {
+      border-top: 1px solid var(--border-subtle);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .tp-container {
+      padding-inline: 16px;
+    }
+
+    .tp-hero {
+      padding-top: 48px;
+      padding-bottom: 64px;
+    }
+
+    .tp-stage-plate {
+      margin-top: 36px;
+      padding: 12px;
+    }
+
+    .tp-plate {
+      padding: 14px;
+      border-radius: 14px;
+    }
+
+    .tp-beat {
+      padding-block: 64px;
+    }
+
+    .tp-stack-cell {
+      padding: 16px;
+    }
+
+    .tp-ledger {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tp-ledger-item {
+      padding: 24px 0;
+    }
+
+    .tp-ledger-item:nth-child(even) {
+      border-left: 0;
+    }
+
+    .tp-ledger-item + .tp-ledger-item {
+      border-top: 1px solid var(--border-subtle);
+      padding-left: 0;
+    }
+
+    .tp-closing {
+      padding-block: 76px;
+    }
+  }
+}
+
+@keyframes tp-panel-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tp-beam-move {
+  from {
+    stroke-dashoffset: 64;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-beam-flow,
+  .tp-panel-enter {
+    animation: none !important;
+  }
+
+  .tp-reveal,
+  .tp-reveal-pending {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

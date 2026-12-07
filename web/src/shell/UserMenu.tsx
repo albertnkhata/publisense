@@ -113,6 +113,7 @@ export function UserMenu({
             Appearance
           </MenuItem>
           <MenuSeparator />
+          <MenuItem to="/teams">For teams</MenuItem>
           <MenuItem to="/about">About</MenuItem>
           <MenuItem to="/terms">Terms</MenuItem>
           <MenuItem to="/privacy">Privacy</MenuItem>

@@ -33,6 +33,13 @@ const ABOUT_META = {
   url: 'https://publisense.app/about',
 };
 
+const TEAMS_META = {
+  title: 'Publisense for Teams · Listen in public. Ship what matters.',
+  description:
+    'Claim your product board with your domain. Triage ranked demand, sync to Linear and GitHub, and notify every voter the moment it ships.',
+  url: 'https://publisense.app/teams',
+};
+
 function escapeAttr(s) {
   return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
@@ -87,10 +94,12 @@ async function main() {
 
     const homeMarkup = await mod.renderRoute('/');
     const aboutMarkup = await mod.renderRoute('/about');
+    const teamsMarkup = await mod.renderRoute('/teams');
 
     writeFileSync(join(DIST, 'index.html'), injectRoot(shellHtml, homeMarkup));
     writeFileSync(join(DIST, 'about.html'), injectRoot(applyPageMeta(shellHtml, ABOUT_META), aboutMarkup));
-    console.log('prerender: wrote dist/index.html (/) and dist/about.html (/about)');
+    writeFileSync(join(DIST, 'teams.html'), injectRoot(applyPageMeta(shellHtml, TEAMS_META), teamsMarkup));
+    console.log('prerender: wrote dist/index.html (/), dist/about.html (/about), and dist/teams.html (/teams)');
   } finally {
     rmSync(SSR_DIR, { recursive: true, force: true });
   }
