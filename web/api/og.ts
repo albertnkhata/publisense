@@ -5,6 +5,7 @@
  * back to the site-wide /og.png, so a preview never shows a broken image.
  */
 import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { OG_HEIGHT, OG_WIDTH, ogCard } from './_lib/ogCard.js';
@@ -38,6 +39,9 @@ export async function GET(request: Request): Promise<Response> {
     const url = new URL(request.url);
     const data = await cardData(url.searchParams.get('kind') ?? '', url.searchParams.get('key') ?? '');
     if (!data) return fallback('not-found');
+    // @vercel/og@1.0.3's dist/index.node.js uses an esbuild __require("fs") shim
+    // that checks global `require`; provide it under ESM ("type": "module").
+    (globalThis as Record<string, unknown>).require ??= createRequire(import.meta.url);
     const { ImageResponse } = await import('@vercel/og');
     const image = new ImageResponse(ogCard(data) as unknown as ConstructorParameters<typeof ImageResponse>[0], {
       width: OG_WIDTH,
