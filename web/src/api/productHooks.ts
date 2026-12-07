@@ -6,6 +6,7 @@ import {
   addHubDomain,
   checkProductLink,
   createBoard,
+  adminMergeBoard,
   adminRemoveBoard,
   decideBoard,
   fetchCompanies,
@@ -112,6 +113,21 @@ export function useRemoveBoard() {
       void qc.invalidateQueries({ queryKey: ['admin-products'] });
       void qc.invalidateQueries({ queryKey: boardKeys.boards });
       void qc.invalidateQueries({ queryKey: ['board'] });
+      void qc.invalidateQueries({ queryKey: boardKeys.hubs });
+      void qc.invalidateQueries({ queryKey: productKeys.adminCompanies });
+    },
+  });
+}
+
+export function useMergeBoard() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { fromId: string; intoId: string; reason: string }) => adminMergeBoard(v.fromId, v.intoId, v.reason),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['admin-products'] });
+      void qc.invalidateQueries({ queryKey: boardKeys.boards });
+      void qc.invalidateQueries({ queryKey: ['board'] });
+      void qc.invalidateQueries({ queryKey: ['posts'] });
       void qc.invalidateQueries({ queryKey: boardKeys.hubs });
       void qc.invalidateQueries({ queryKey: productKeys.adminCompanies });
     },
