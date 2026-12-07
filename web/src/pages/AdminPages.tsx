@@ -238,7 +238,7 @@ function ProductCard({ b }: { b: QueuedBoard }) {
   const { toast } = useToast();
   const logo = useBoardLogo();
   const logoInputRef = useRef<HTMLInputElement>(null);
-  const [deciding, setDeciding] = useState<'approve' | 'reject' | 'remove' | 'merge' | null>(null);
+  const [deciding, setDeciding] = useState<'approve' | 'reject' | 'remove' | 'merge' | 'logo-url' | null>(null);
   const pending = b.status === 'pending';
   return (
     <Card>
@@ -313,6 +313,9 @@ function ProductCard({ b }: { b: QueuedBoard }) {
               );
             }}
           />
+          <Button size="sm" variant="secondary" onClick={() => setDeciding('logo-url')}>
+            Logo URL
+          </Button>
           <Button size="sm" variant="secondary" onClick={() => setDeciding('merge')}>
             Merge into…
           </Button>
@@ -325,6 +328,7 @@ function ProductCard({ b }: { b: QueuedBoard }) {
       {deciding === 'reject' ? <RejectDialog b={b} onClose={() => setDeciding(null)} /> : null}
       {deciding === 'remove' ? <RemoveBoardDialog b={b} onClose={() => setDeciding(null)} /> : null}
       {deciding === 'merge' ? <MergeBoardDialog b={b} onClose={() => setDeciding(null)} /> : null}
+      {deciding === 'logo-url' ? <LogoUrlDialog b={b} onClose={() => setDeciding(null)} /> : null}
     </Card>
   );
 }
@@ -886,6 +890,73 @@ function MergeBoardDialog({ b, onClose }: { b: QueuedBoard; onClose: () => void 
           />
         </Field>
       </div>
+      {error ? (
+        <p role="alert" className="mt-3 mb-0 text-sm text-danger">
+          {error}
+        </p>
+      ) : null}
+    </Dialog>
+  );
+}
+
+function LogoUrlDialog({ b, onClose }: { b: QueuedBoard; onClose: () => void }) {
+  const { toast } = useToast();
+  const logo = useBoardLogo();
+  const [url, setUrl] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const run = async () => {
+    setError(null);
+    const trimmed = url.trim();
+    if (!trimmed.startsWith('https://')) {
+      setError('Enter a valid https:// image URL.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await fetch(trimmed);
+      if (!res.ok) throw new Error(`Image fetch failed (HTTP ${res.status}).`);
+      const blob = await res.blob();
+      const ext = blob.type.includes('webp') ? 'webp' : blob.type.includes('jpeg') || blob.type.includes('jpg') ? 'jpg' : 'png';
+      const file = new File([blob], `logo.${ext}`, { type: blob.type || 'image/png' });
+      await logo.mutateAsync({ id: b.id, file, previous: b.logo_path });
+      toast(`${b.name} logo updated`);
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not fetch or upload logo.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={`Set logo URL for ${b.name}`}
+      description="Fetches a PNG, JPG, or WebP icon from an https:// URL and uploads it to board-logos."
+      dismissable={!busy}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose} disabled={busy}>
+            Cancel
+          </Button>
+          <Button onClick={() => void run()} loading={busy}>
+            Save logo
+          </Button>
+        </>
+      }
+    >
+      <Field label="Image URL">
+        <Input
+          type="url"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          placeholder="https://avatars.githubusercontent.com/u/..."
+          autoComplete="off"
+        />
+      </Field>
       {error ? (
         <p role="alert" className="mt-3 mb-0 text-sm text-danger">
           {error}
