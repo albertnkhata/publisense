@@ -87,7 +87,7 @@ export function useCreateBoard() {
   });
 }
 
-export function useProductQueue(status: 'pending' | 'decided') {
+export function useProductQueue(status: 'pending' | 'live' | 'decided') {
   return useQuery({ queryKey: productKeys.queue(status), queryFn: () => fetchProductQueue(status) });
 }
 

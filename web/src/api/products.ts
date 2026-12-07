@@ -269,9 +269,14 @@ type RawQueued = QueuedBoard & {
 };
 
 /** Pending boards oldest first, or the latest decisions. RLS: platform admins see every pending board. */
-export async function fetchProductQueue(status: 'pending' | 'decided'): Promise<QueuedBoard[]> {
-  let q = getSupabase().from('board').select(status === 'pending' ? QUEUE_SELECT : DECIDED_SELECT);
-  q = status === 'pending' ? q.eq('status', 'pending').order('created_at') : q.not('reviewed_at', 'is', null).order('reviewed_at', { ascending: false }).limit(50);
+export async function fetchProductQueue(status: 'pending' | 'live' | 'decided'): Promise<QueuedBoard[]> {
+  let q = getSupabase().from('board').select(status === 'decided' ? DECIDED_SELECT : QUEUE_SELECT);
+  q =
+    status === 'pending'
+      ? q.eq('status', 'pending').order('created_at')
+      : status === 'live'
+        ? q.eq('status', 'live').order('name')
+        : q.not('reviewed_at', 'is', null).order('reviewed_at', { ascending: false }).limit(50);
   const { data, error } = await q;
   if (error) throw error;
   return ((data ?? []) as unknown as RawQueued[]).map(({ decisions, ...b }) => {

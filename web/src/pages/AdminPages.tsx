@@ -194,7 +194,7 @@ export function AdminProductsPage() {
 }
 
 function ProductQueue() {
-  const [status, setStatus] = useState<'pending' | 'decided'>('pending');
+  const [status, setStatus] = useState<'pending' | 'live' | 'decided'>('pending');
   const queue = useProductQueue(status);
   const list = queue.data ?? [];
   return (
@@ -207,6 +207,7 @@ function ProductQueue() {
         className="mb-4"
         items={[
           { value: 'pending', label: 'Waiting', ...(status === 'pending' && queue.data ? { count: list.length } : {}) },
+          { value: 'live', label: 'Live', ...(status === 'live' && queue.data ? { count: list.length } : {}) },
           { value: 'decided', label: 'Decided' },
         ]}
       />
@@ -221,7 +222,7 @@ function ProductQueue() {
             : 'Products you approve or reject show here, with who decided and why.'}
         </EmptyQueue>
       ) : (
-        <ul className="m-0 flex list-none flex-col gap-3 p-0" aria-label={status === 'pending' ? 'Products waiting for review' : 'Decided products'}>
+        <ul className="m-0 flex list-none flex-col gap-3 p-0" aria-label={status === 'pending' ? 'Products waiting for review' : status === 'live' ? 'Live products' : 'Decided products'}>
           {list.map((b) => (
             <li key={b.id}>
               <ProductCard b={b} />
