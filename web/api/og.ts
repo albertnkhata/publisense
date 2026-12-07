@@ -7,7 +7,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ImageResponse } from '@vercel/og';
 import { OG_HEIGHT, OG_WIDTH, ogCard } from './_lib/ogCard.js';
 import { cardData } from './_lib/ogData.js';
 import { SITE } from './_lib/shareMeta.js';
@@ -39,6 +38,7 @@ export async function GET(request: Request): Promise<Response> {
     const url = new URL(request.url);
     const data = await cardData(url.searchParams.get('kind') ?? '', url.searchParams.get('key') ?? '');
     if (!data) return fallback('not-found');
+    const { ImageResponse } = await import('@vercel/og');
     const image = new ImageResponse(ogCard(data) as unknown as ConstructorParameters<typeof ImageResponse>[0], {
       width: OG_WIDTH,
       height: OG_HEIGHT,
