@@ -25,7 +25,7 @@ import {
 export const productKeys = {
   check: (key: string) => ['product-link', key] as const,
   preview: (key: string) => ['product-preview', key] as const,
-  queue: (status: 'pending' | 'decided') => ['admin-products', status] as const,
+  queue: (status: 'pending' | 'live' | 'decided') => ['admin-products', status] as const,
   companies: (term: string) => ['company-search', term.trim().toLowerCase()] as const,
   adminCompanies: ['admin-companies'] as const,
 };
@@ -87,7 +87,7 @@ export function useCreateBoard() {
   });
 }
 
-export function useProductQueue(status: 'pending' | 'decided') {
+export function useProductQueue(status: 'pending' | 'live' | 'decided') {
   return useQuery({ queryKey: productKeys.queue(status), queryFn: () => fetchProductQueue(status) });
 }
 
