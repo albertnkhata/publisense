@@ -97,6 +97,7 @@ const MESSAGES: Record<string, string> = {
   not_found: 'We couldn’t find that product.',
   decided: 'Someone already reviewed this one.',
   not_live: 'This product isn’t live anymore.',
+  same_board: 'Pick a different destination board.',
   reason_length: 'Keep the reason under 500 characters.',
   reason_required: 'Add a reason. It’s shown to the person who added it.',
   company_length: `Keep the company name to ${COMPANY_NAME_MAX} characters.`,
@@ -321,6 +322,16 @@ export async function decideBoard(d: BoardDecision): Promise<void> {
 /** Platform admin: unpublish/remove an already-live board with a reason (0076). */
 export async function adminRemoveBoard(id: string, reason: string): Promise<void> {
   await rpc('admin_remove_board', { p_board: id, p_reason: reason.trim() });
+}
+
+/** Platform admin: merge a live board's posts and followers into another live board (0077). */
+export async function adminMergeBoard(fromId: string, intoId: string, reason: string): Promise<{ moved_posts: number; into_slug: string }> {
+  const res = await rpc<RpcResult & { moved_posts: number; into_slug: string }>('admin_merge_board', {
+    p_from: fromId,
+    p_into: intoId,
+    p_reason: reason.trim(),
+  });
+  return { moved_posts: res.moved_posts ?? 0, into_slug: res.into_slug };
 }
 
 // ------------------------------------------------------------------ admin: companies (0026)

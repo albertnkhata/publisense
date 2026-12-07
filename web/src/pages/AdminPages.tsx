@@ -9,7 +9,10 @@ import {
   PRODUCT_NAME_MAX,
   PRODUCT_TAGLINE_MAX,
   useAdminCompanies,
+  useBoardLogo,
+  useBoards,
   useDecideBoard,
+  useMergeBoard,
   useRemoveBoard,
   useHubDomain,
   useProductQueue,
@@ -231,7 +234,10 @@ function ProductQueue() {
 }
 
 function ProductCard({ b }: { b: QueuedBoard }) {
-  const [deciding, setDeciding] = useState<'approve' | 'reject' | 'remove' | null>(null);
+  const { toast } = useToast();
+  const logo = useBoardLogo();
+  const logoInputRef = useRef<HTMLInputElement>(null);
+  const [deciding, setDeciding] = useState<'approve' | 'reject' | 'remove' | 'merge' | null>(null);
   const pending = b.status === 'pending';
   return (
     <Card>
@@ -284,6 +290,31 @@ function ProductCard({ b }: { b: QueuedBoard }) {
         </div>
       ) : b.status === 'live' ? (
         <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
+          <Button size="sm" variant="secondary" onClick={() => logoInputRef.current?.click()} loading={logo.isPending}>
+            {b.logo_path ? 'Change logo' : 'Upload logo'}
+          </Button>
+          <input
+            ref={logoInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="sr-only"
+            aria-label={`Upload logo for ${b.name}`}
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (!f) return;
+              logo.mutate(
+                { id: b.id, file: f, previous: b.logo_path },
+                {
+                  onSuccess: () => toast(`${b.name} logo updated`),
+                  onError: (err) => toast(err instanceof Error ? err.message : 'Could not update logo.'),
+                },
+              );
+            }}
+          />
+          <Button size="sm" variant="secondary" onClick={() => setDeciding('merge')}>
+            Merge into…
+          </Button>
           <Button size="sm" variant="secondary" onClick={() => setDeciding('remove')}>
             Remove
           </Button>
@@ -292,6 +323,7 @@ function ProductCard({ b }: { b: QueuedBoard }) {
       {deciding === 'approve' ? <ApproveDialog b={b} onClose={() => setDeciding(null)} /> : null}
       {deciding === 'reject' ? <RejectDialog b={b} onClose={() => setDeciding(null)} /> : null}
       {deciding === 'remove' ? <RemoveBoardDialog b={b} onClose={() => setDeciding(null)} /> : null}
+      {deciding === 'merge' ? <MergeBoardDialog b={b} onClose={() => setDeciding(null)} /> : null}
     </Card>
   );
 }
@@ -765,6 +797,94 @@ function RemoveBoardDialog({ b, onClose }: { b: QueuedBoard; onClose: () => void
           placeholder="Deprecated product, duplicate board, or no longer maintained"
         />
       </Field>
+      {error ? (
+        <p role="alert" className="mt-3 mb-0 text-sm text-danger">
+          {error}
+        </p>
+      ) : null}
+    </Dialog>
+  );
+}
+
+function MergeBoardDialog({ b, onClose }: { b: QueuedBoard; onClose: () => void }) {
+  const { toast } = useToast();
+  const merge = useMergeBoard();
+  const boards = useBoards();
+  const targets = (boards.data ?? [])
+    .filter((x) => x.status === 'live' && x.id !== b.id)
+    .sort((a, c) => a.name.localeCompare(c.name));
+  const [targetId, setTargetId] = useState('');
+  const [reason, setReason] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [missing, setMissing] = useState(false);
+  const reasonRef = useRef<HTMLTextAreaElement>(null);
+
+  const run = () => {
+    setError(null);
+    if (!targetId) {
+      setError('Choose a destination board.');
+      return;
+    }
+    if (!reason.trim()) {
+      setMissing(true);
+      reasonRef.current?.focus();
+      return;
+    }
+    merge.mutate(
+      { fromId: b.id, intoId: targetId, reason },
+      {
+        onSuccess: (res) => {
+          toast(`Merged ${b.name} (${plural(res.moved_posts, 'post', 'posts')} moved)`);
+          onClose();
+        },
+        onError: (err) => setError(err instanceof Error ? err.message : 'Something went wrong. Try again.'),
+      },
+    );
+  };
+
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={`Merge ${b.name} into another board`}
+      description="Moves all posts and followers to the destination board, then retires this board with an audit note."
+      dismissable={!merge.isPending}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose} disabled={merge.isPending}>
+            Cancel
+          </Button>
+          <Button variant="danger" onClick={run} loading={merge.isPending}>
+            Merge board
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-3">
+        <Field label="Destination board">
+          <Select value={targetId} onChange={(e) => setTargetId(e.target.value)}>
+            <option value="">Select a live board…</option>
+            {targets.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name} (/b/{t.slug})
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="Reason" hint="Recorded in the Decided tab audit log." error={missing ? 'Add a reason for merging this board.' : null}>
+          <Textarea
+            ref={reasonRef}
+            rows={3}
+            value={reason}
+            maxLength={500}
+            onChange={(e) => {
+              setReason(e.target.value);
+              if (e.target.value.trim()) setMissing(false);
+            }}
+            placeholder="Rebranded or consolidated into the destination product"
+          />
+        </Field>
+      </div>
       {error ? (
         <p role="alert" className="mt-3 mb-0 text-sm text-danger">
           {error}
