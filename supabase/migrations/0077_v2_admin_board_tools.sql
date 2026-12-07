@@ -12,8 +12,8 @@
 -- Allow platform admins alongside board admins to update boards (e.g. logo_path).
 drop policy if exists "v2 board update" on public.board;
 create policy "v2 board update" on public.board for update to authenticated
-  using (public.is_board_admin(id) or private.is_platform_admin(auth.uid()))
-  with check (public.is_board_admin(id) or private.is_platform_admin(auth.uid()));
+  using (private.is_board_admin(id, auth.uid()) or private.is_platform_admin(auth.uid()))
+  with check (private.is_board_admin(id, auth.uid()) or private.is_platform_admin(auth.uid()));
 
 -- Allow platform admins alongside board admins to upload/replace/delete board logos.
 do $storage$
@@ -28,7 +28,7 @@ begin
     create policy "v2 board-logos insert" on storage.objects for insert to authenticated
       with check (bucket_id = 'board-logos'
                   and name ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}\.(png|jpg|webp)$'
-                  and (public.is_board_admin(public.v2_path_board(name))
+                  and (private.is_board_admin(public.v2_path_board(name), auth.uid())
                        or private.is_platform_admin(auth.uid())))
   $p$;
 
@@ -36,11 +36,11 @@ begin
   execute $p$
     create policy "v2 board-logos update" on storage.objects for update to authenticated
       using (bucket_id = 'board-logos'
-             and (public.is_board_admin(public.v2_path_board(name))
+             and (private.is_board_admin(public.v2_path_board(name), auth.uid())
                   or private.is_platform_admin(auth.uid())))
       with check (bucket_id = 'board-logos'
                   and name ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}\.(png|jpg|webp)$'
-                  and (public.is_board_admin(public.v2_path_board(name))
+                  and (private.is_board_admin(public.v2_path_board(name), auth.uid())
                        or private.is_platform_admin(auth.uid())))
   $p$;
 
@@ -48,7 +48,7 @@ begin
   execute $p$
     create policy "v2 board-logos delete" on storage.objects for delete to authenticated
       using (bucket_id = 'board-logos'
-             and (public.is_board_admin(public.v2_path_board(name))
+             and (private.is_board_admin(public.v2_path_board(name), auth.uid())
                   or private.is_platform_admin(auth.uid())))
   $p$;
 end
