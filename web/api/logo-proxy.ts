@@ -15,7 +15,7 @@ const MAX_BYTES = 1048576;
 
 export default async function handler(req: Req, res: Res): Promise<void> {
   const raw = req.query?.url;
-  const target = (Array.isArray(raw) ? raw[0] : raw ?? '').trim();
+  const target = ((Array.isArray(raw) ? raw[0] : raw) ?? '').trim();
   let parsed: URL;
   try {
     parsed = new URL(target);
@@ -33,7 +33,7 @@ export default async function handler(req: Req, res: Res): Promise<void> {
       res.status(502).send(`Upstream HTTP ${upstream.status}`);
       return;
     }
-    const ctype = (upstream.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
+    const ctype = ((upstream.headers.get('content-type') ?? '').split(';')[0] ?? '').trim().toLowerCase();
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(ctype)) {
       res.status(415).send(`Unsupported image type: ${ctype}`);
       return;
