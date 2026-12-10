@@ -11,7 +11,7 @@ describe('link previews', () => {
     expect(html).toContain(`<title>${DEFAULT_TITLE}</title>`);
     expect(html).toContain(`<meta property="og:title" content="${DEFAULT_TITLE}" />`);
     expect(html).toContain(`<meta name="twitter:title" content="${DEFAULT_TITLE}" />`);
-    expect(html).toContain('<meta property="og:image" content="https://publisense.app/og.png" />');
+    expect(html).toContain('<meta property="og:image" content="https://publisense.app/og.png?v=2" />');
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
   });
 
@@ -63,7 +63,7 @@ describe('link previews', () => {
 
   it('keeps the site image for hubs', () => {
     const out = applyMeta(html, hubMeta({ slug: 'figma', name: 'Figma' }));
-    expect(out).toContain('og:image" content="https://publisense.app/og.png"');
+    expect(out).toContain('og:image" content="https://publisense.app/og.png?v=2"');
   });
 
   it('clips long post bodies', () => {
