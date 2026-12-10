@@ -10,7 +10,7 @@ interface Res {
   send(body: Buffer | string): void;
 }
 
-const ALLOWED_HOSTS = new Set(['avatars.githubusercontent.com']);
+const ALLOWED_HOSTS = new Set(['avatars.githubusercontent.com', 'raw.githubusercontent.com', 'is1-ssl.mzstatic.com']);
 const MAX_BYTES = 1048576;
 
 export default async function handler(req: Req, res: Res): Promise<void> {
