@@ -97,6 +97,7 @@ _CI steps read from `.github/workflows/ci.yml`; v2 test counts are under v2 buil
 - CI · v2 admin delete post tests: `psql -h localhost -U postgres -d publisense_ci -v ON_ERROR_STOP=1 -qtA -f supabase/tests/v2_admin_delete_post_test.sql`
 - CI · v2 admin remove board tests: `psql -h localhost -U postgres -d publisense_ci -v ON_ERROR_STOP=1 -qtA -f supabase/tests/v2_admin_remove_board_test.sql`
 - CI · v2 admin board tools tests: `psql -h localhost -U postgres -d publisense_ci -v ON_ERROR_STOP=1 -qtA -f supabase/tests/v2_admin_board_tools_test.sql`
+- CI · v2 email send outcome tests: `psql -h localhost -U postgres -d publisense_ci -v ON_ERROR_STOP=1 -qtA -f supabase/tests/v2_email_send_outcome_test.sql`
 - CI · Report public read-policy count: inline script
 
 <!-- status:repo-derived:end -->
