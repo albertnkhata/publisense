@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { AppShell } from './shell/AppShell';
-import { EXPLORE_PAGE, FOCUSED_PAGE, MANAGE_PAGE, MESSAGES_PAGE, NO_RAIL_NARROW, SITE_PAGE, STAFF_PAGE } from './shell/layout';
+import { EXPLORE_PAGE, FOCUSED_PAGE, MANAGE_PAGE, MARKETING_PAGE, MESSAGES_PAGE, NO_RAIL_NARROW, SITE_PAGE, STAFF_PAGE } from './shell/layout';
 import { NotFound } from './pages/NotFound';
 import { RouteError } from './pages/RouteError';
 import {
@@ -35,6 +35,9 @@ import {
   UserPage,
 } from './pages/routes';
 
+// The /teams marketing page and its motion CSS load in their own chunk, so they never weigh on the app bundle.
+const TeamsPage = lazy(() => import('./teams/TeamsPage'));
+
 const DevKit = import.meta.env.DEV ? lazy(() => import('./pages/DevKit')) : null;
 
 /**
@@ -45,6 +48,7 @@ const DevKit = import.meta.env.DEV ? lazy(() => import('./pages/DevKit')) : null
  *   /c/:category, /search, /b/:board, /h/:hub, /post/:id, /u/:handle), /notifications,
  *   /messages/*, and /admin/*, while Manage, Settings, and 404 keep NavRail drawer-only.
  * - Standalone links (about, terms, privacy, password reset, unsubscribe) use SITE_PAGE.
+ * - /teams (marketing landing for product teams) is lazy-loaded and draws its own chrome (MARKETING_PAGE).
  */
 export const routes = [
   {
@@ -80,6 +84,15 @@ export const routes = [
       { path: 'terms', handle: SITE_PAGE, element: <TermsPage /> },
       { path: 'auth/reset', handle: SITE_PAGE, element: <AuthResetPage /> },
       { path: 'unsubscribe', handle: SITE_PAGE, element: <UnsubscribePage /> },
+      {
+        path: 'teams',
+        handle: MARKETING_PAGE,
+        element: (
+          <Suspense fallback={<div className="min-h-dvh bg-page" />}>
+            <TeamsPage />
+          </Suspense>
+        ),
+      },
       // Staff Command Centre: NavRail (with AdminSections), no right rail, wide content column.
       {
         path: 'admin',
