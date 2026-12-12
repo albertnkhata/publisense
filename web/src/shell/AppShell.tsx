@@ -33,6 +33,7 @@ import { useShellLayout } from './layout';
  * - `rail: false` drops the right rail; column is `max-w-wide` or `max-w-content`.
  * - `fill: true` creates a one-screen-tall edge-to-edge workspace (Messages).
  * - `chrome: 'site'` swaps app chrome for SiteHeader and SiteFooter.
+ * - `chrome: 'bare'` renders the page alone (it draws its own header and footer).
  */
 export function AppShell() {
   const { toggle } = useTheme();
@@ -67,7 +68,9 @@ export function AppShell() {
       >
         Skip to content
       </a>
-      {chrome === 'site' ? (
+      {chrome === 'bare' ? (
+        <Outlet />
+      ) : chrome === 'site' ? (
         <div className="flex min-h-dvh flex-col bg-page text-ink">
           <SiteHeader />
           <div className="mx-auto flex w-full flex-1 justify-center px-7 pt-8 pb-9 max-sm:px-3 max-sm:pt-5">

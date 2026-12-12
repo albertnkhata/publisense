@@ -25,13 +25,16 @@ import { useMatches } from 'react-router';
  *   - `'app'` (the default): full-width TopBar, optional left NavRail, content
  *     column (plus RightRail when `rail: true`, or LandingFooter when `!rail && !fill`),
  *     and TabBar at sm.
+ *   - `'bare'`: no frame at all; the page draws its own header and footer
+ *     (the /teams marketing page). The app's providers (auth, claim, composer)
+ *     still wrap it. Implies `nav: false` and no right rail.
  *   - `'site'`: a plain website header (brand, About · Terms · Privacy, Sign in or
  *     back to Publisense) and no nav rail or tab bar, for standalone pages
  *     people land on from a link (about and legal pages). Implies `nav: false`,
  *     no right rail and the narrow reading column.
  */
 export type ShellWidth = 'narrow' | 'wide';
-export type ShellChrome = 'app' | 'site';
+export type ShellChrome = 'app' | 'site' | 'bare';
 
 export interface ShellHandle {
   nav?: boolean;
@@ -63,6 +66,8 @@ export const MANAGE_PAGE = { nav: false, rail: false, width: 'wide' } as const s
 export const FOCUSED_PAGE = { nav: false, rail: false, width: 'narrow' } as const satisfies ShellHandle;
 /** Messages workspace: one screen tall, full-width beside NavRail when signed in, no right rail. */
 export const MESSAGES_PAGE = { rail: false, width: 'wide', fill: true } as const satisfies ShellHandle;
+/** No app chrome: the page draws its own header and footer (/teams marketing page). */
+export const MARKETING_PAGE = { chrome: 'bare', nav: false, rail: false, width: 'wide' } as const satisfies ShellHandle;
 /** Website header instead of the app's chrome, reading-width column: about, legal, reset, unsubscribe. */
 export const SITE_PAGE = { chrome: 'site', nav: false, rail: false, width: 'narrow' } as const satisfies ShellHandle;
 
@@ -78,9 +83,10 @@ export function shellLayoutFor(handles: unknown[]): ShellLayout {
     if (typeof s.nav === 'boolean') nav = s.nav;
     if (typeof s.rail === 'boolean') rail = s.rail;
     if (s.width === 'narrow' || s.width === 'wide') width = s.width;
-    if (s.chrome === 'app' || s.chrome === 'site') chrome = s.chrome;
+    if (s.chrome === 'app' || s.chrome === 'site' || s.chrome === 'bare') chrome = s.chrome;
     if (typeof s.fill === 'boolean') fill = s.fill;
   }
+  if (chrome === 'bare') return { nav: false, rail: false, width: 'wide', chrome, fill: false };
   if (chrome === 'site') return { nav: false, rail: false, width: 'narrow', chrome, fill: false };
   if (rail) return { nav, rail, width: 'narrow', chrome, fill: false };
   return { nav, rail, width: width ?? 'wide', chrome, fill };
