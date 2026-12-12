@@ -407,6 +407,13 @@
         "scripted": false
       },
       {
+        "name": "v2 email send outcome tests",
+        "runs": [
+          "psql -h localhost -U postgres -d publisense_ci -v ON_ERROR_STOP=1 -qtA -f supabase/tests/v2_email_send_outcome_test.sql"
+        ],
+        "scripted": false
+      },
+      {
         "name": "Report public read-policy count",
         "runs": [],
         "scripted": true

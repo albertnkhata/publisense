@@ -415,6 +415,14 @@ jobs:
           PGPASSWORD: postgres
         run: psql -h localhost -U postgres -d publisense_ci -v ON_ERROR_STOP=1 -qtA -f supabase/tests/v2_admin_board_tools_test.sql
 
+      # Email send outcomes (0078): Resend's answer is copied from pg_net's response
+      # table onto email_log before pg_net purges it (sent/failed, status, Resend id,
+      # error, queued -> sent latency), and email_delivery reads it. Stubs pg_net; rolled back.
+      - name: v2 email send outcome tests
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d publisense_ci -v ON_ERROR_STOP=1 -qtA -f supabase/tests/v2_email_send_outcome_test.sql
+
       - name: Report public read-policy count
         env:
           PGPASSWORD: postgres

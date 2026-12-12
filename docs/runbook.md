@@ -61,7 +61,14 @@ Operational runbook for Publisense (`publisense.app`) covering the 72-hour launc
       order by created_at desc
       limit 30;
      ```
-  5. Verify `pg_cron` jobs (`v2-email-flush-held`, `v2-dm-email-flush`, `v2-weekly-digest`) in `cron.job_run_details`:
+  5. Check whether Resend accepted each send (0078 records it every minute, before pg_net purges its responses after 6 hours). `outcome` is `sent`, `failed`, `in flight` or `unknown` (sends from before 0078); `sent` means Resend accepted it, not that it reached the inbox:
+     ```sql
+     select created_at, kind, recipient, outcome, status_code, send_latency, provider_id, send_error
+       from public.email_delivery
+      order by created_at desc
+      limit 30;
+     ```
+  6. Verify `pg_cron` jobs (`v2-email-flush-held`, `v2-dm-email-flush`, `v2-weekly-digest`, `v2-email-record-outcomes`) in `cron.job_run_details`:
      ```sql
      select j.jobname, d.status, d.return_message, d.start_time
        from cron.job_run_details d
